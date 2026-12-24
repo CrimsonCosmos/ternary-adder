@@ -17,3 +17,12 @@ Held-out at 1 digit is only about 10-20 problems, so it says little.
 base 0.85/0.87; head size 64: 0.97/0.96; width 512: 0.96/0.95; attention threshold 1.1: 0.96/0.97;
 FFN 1536: 0.93/0.91; 8 heads: 0.88/0.88; attention threshold 0.4: 0.91/0.91; temp_div 3: 0.81; temp_div 0.8: 0.27;
 activation threshold 0.4: 0.27; 1.2: 0.02; no gate: 0.34.
+
+## 4-digit addition, 4M examples, seed 0 (train / held exact at 4 digits)
+| model | params | train | held | examples to reach 4 digits |
+|---|---|---|---|---|
+| width 256 | 665,600 | 0.826 | 0.833 | 3.7M |
+| width 512, FFN 1024 | 2,117,632 | 0.984 | 0.981 | 0.8M |
+| width 256, attention threshold 1.5 | 665,600 | stuck at 2 digits | | |
+
+Add + multiply together at width 256 (5M): stuck at 2 digits (0.20 / 0.18).
