@@ -146,5 +146,181 @@
   "evals": 40,
   "name": "c_add_d256_att1.5",
   "att_k": 1.5
+ },
+ {
+  "name": "mul_pairs_d512",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "pairs": true,
+  "d": 512,
+  "dff": 1024,
+  "examples": 6000000,
+  "evals": 60,
+  "advance": 0.8
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 3000000,
+  "evals": 40,
+  "name": "eq_emb512",
+  "d": 512,
+  "dff": 512
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 3000000,
+  "evals": 40,
+  "name": "eq_ffn1376",
+  "d": 256,
+  "dff": 1376
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 3000000,
+  "evals": 40,
+  "name": "eq_att224",
+  "d": 256,
+  "dff": 512,
+  "dh": 224
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "ffn128",
+  "dff": 128
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "ffn1024",
+  "dff": 1024
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "dh32",
+  "dh": 32
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "dh128",
+  "dh": 128
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "emb128",
+  "d": 128
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "emb384",
+  "d": 384
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "scale768",
+  "d": 768,
+  "dff": 1536
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d256_s1",
+  "seed": 1
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d512_s1",
+  "seed": 1,
+  "d": 512,
+  "dff": 1024
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d256_s2",
+  "seed": 2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d512_s2",
+  "seed": 2,
+  "d": 512,
+  "dff": 1024
+ },
+ {
+  "name": "mul_pairs_d1024",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "pairs": true,
+  "d": 1024,
+  "dff": 2048,
+  "batch": 512,
+  "examples": 6000000,
+  "evals": 60,
+  "advance": 0.8
  }
 ]

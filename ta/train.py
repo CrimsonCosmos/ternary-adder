@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEV = "mps" if torch.backends.mps.is_available() else "cpu"
 RUN = dict(name="tmp", seed=0, ops=["add"], max_level=1, start_level=1, batch=256, accum=1,
            examples=500_000, lr=0.002, gamma=2.0, cap=0.2, lr_floor=0.1, reverse=True, anneal=0.0, anneal_floor=0.05,
-           evals=20, advance=0.9, share_floor=0.25, frozen=False, device=DEV)
+           evals=20, advance=0.9, share_floor=0.25, pairs=False, frozen=False, device=DEV)
 
 def config(over):
     bad = set(over) - set(RUN) - set(model.DEFAULTS)
@@ -25,7 +25,8 @@ class Sampler:
         self.c, self.pool = c, pool
         ops = [data.OPS.index(o) for o in c["ops"]]
         self.gids = np.array([g for g in range(2 * data.NG) if group_info(g)[0] in ops and pool.size(g)])
-        self.lv = np.array([max(group_info(g)[1:3]) for g in self.gids])
+        # unlock stage: longer operand length, or (pairs) len a + len b - 1, i.e. 1x1, 2x1, 2x2/3x1, ...
+        self.lv = np.array([sum(group_info(g)[1:3]) - 1 if c["pairs"] else max(group_info(g)[1:3]) for g in self.gids])
         self.acc = np.zeros(2 * data.NG)  # per problem group (not per weight)
 
     def weights(self, level):
@@ -152,15 +153,18 @@ def run(over):
         step += 1
         if step % every == 0 or step == steps:
             res = evaluate({n: v.float() for n, v in wi.items()}, c, sets)
-            mean = lambda split: float(np.mean([res[f"{op}_{level}_{split}"]["exact"] for op in c["ops"]]))
+            L = min(level, max(int(k.split("_")[1]) for k in res))
+            mean = lambda split: float(np.mean([res[f"{op}_{L}_{split}"]["exact"] for op in c["ops"]]))
+            stage_acc = float(sampler.acc[sampler.gids[sampler.lv == level]].mean())
             rec = dict(step=step, examples=step * c["batch"] * c["accum"], level=level, loss=float(np.mean(losses)),
-                       train=mean("train"), held=mean("held"), flips=float(np.mean(flips)),
+                       train=mean("train"), held=mean("held"), flips=float(np.mean(flips)), stage_acc=stage_acc,
                        wall=wall + time.time() - t0, res=res)
             hist.append(rec)
             with open(rdir / "log.jsonl", "a") as f:
                 f.write(json.dumps(rec) + "\n")
             losses, flips = [], []
-            if rec["train"] >= c["advance"] and level < c["max_level"]:
+            last_stage = 2 * c["max_level"] - 1 if c["pairs"] else c["max_level"]
+            if (stage_acc if c["pairs"] else rec["train"]) >= c["advance"] and level < last_stage:
                 level += 1
             torch.save(dict(w={n: v.cpu() for n, v in wi.items()}, step=step, level=level, wall=rec["wall"],
                             hist=hist, group_acc=sampler.acc, err=err, cfg=c), ck)
@@ -175,7 +179,8 @@ def run(over):
     return summary
 
 def line(s):
-    d = np.mean([np.mean(v["digit"]) for k, v in s["res"].items() if k.endswith(f"_{s['level']}_held")])
+    L = min(s["level"], max(int(k.split("_")[1]) for k in s["res"]))
+    d = np.mean([np.mean(v["digit"]) for k, v in s["res"].items() if k.endswith(f"_{L}_held")])
     return (f"{s['name']}: L{s['level']} train {s['train']:.3f} held {s['held']:.3f} digit {d:.3f} "
             f"loss {s['loss']:.3f} flips {s['flips']:.1e} params {s['params']} ex {s['examples']} {s['wall']:.0f}s")
 

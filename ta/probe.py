@@ -3,12 +3,12 @@ import json, sys, time, numpy as np, torch
 import torch.nn.functional as F
 from . import train, model, data
 
-def probe(over, task="mul", steps=1500, digits=1, out=(0, 1)):
+def probe(over, task="mul", steps=1500, digits=1, out=(0, 1), bdigits=None):
     c = train.config({**dict(layers=1, batch=256), **over})
     w = model.init(c, c["seed"], c["device"]); r = np.random.default_rng(c["seed"]); acc = []
     k = 1 if task == "mul" else 0
     for i in range(steps):
-        a, b = r.integers(0, 10**digits, c["batch"]), r.integers(0, 10**digits, c["batch"])
+        a, b = r.integers(0, 10**digits, c["batch"]), r.integers(0, 10**(bdigits or digits), c["batch"])
         x = torch.from_numpy(data.tokens(k, a, b, a * b if k else a + b, True)).to(c["device"])
         p = {n: v.float().requires_grad_(True) for n, v in w.items()}
         lg = model.forward(p, c, x[:, :16])[:, [8 + j for j in out]]
@@ -29,6 +29,6 @@ if __name__ == "__main__":
     base = json.loads(sys.argv[1])
     for o in json.loads(sys.argv[2]):
         o = {**base, **o}
-        kw = {k: o.pop(k) for k in ("task", "steps", "digits", "out") if k in o}
+        kw = {k: o.pop(k) for k in ("task", "steps", "digits", "out", "bdigits") if k in o}
         t = time.time()
         print({k: v for k, v in o.items()}, probe(o, **kw), f"{time.time()-t:.0f}s", flush=True)

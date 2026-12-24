@@ -22,3 +22,6 @@
 - 2026-12-23 Accuracy jumped whenever the rate decayed: constant rate gives a noise floor. Added "anneal": rate scaled by a single running training-error number (not per weight).
 - Default from here: lowest-digit-first answers, no extra position key/query channels (position embedding only). MSD-first remains a tested option (2 digits, 0.59-0.60 vs 3-4 digits).
 - 2026-12-24 Screen b1 (2-digit add, 1.5M): defaults now dh=64, att_k=1.1, lr=0.002, cap=0.2. tern_k 0.4/1.2 and no gate were much worse. Width 512 and FFN 1536 also help (size experiments).
+- 2026-12-24 Multiplication uses a finer curriculum: stage = len a + len b - 1 (1x1, 2x1, 2x2 and 3x1, ...), advance at 0.8 training accuracy on the newest stage (training batches only). Earlier stages stay mixed in.
+- zero_later / pos_every (later layers start as identity, position re-added) stay optional: they made 2 layers safe but not better.
+- "Equal compute" = same weights and same examples (dense model: cost per example is proportional to weights).
