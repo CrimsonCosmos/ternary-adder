@@ -106,5 +106,45 @@
   "name": "cur_rev_l2",
   "reverse": true,
   "layers": 2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d256"
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d512",
+  "d": 512,
+  "dff": 1024
+ },
+ {
+  "ops": [
+   "add",
+   "mul"
+  ],
+  "max_level": 4,
+  "examples": 5000000,
+  "evals": 40,
+  "name": "c_both_d256"
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "name": "c_add_d256_att1.5",
+  "att_k": 1.5
  }
 ]

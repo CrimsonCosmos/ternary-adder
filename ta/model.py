@@ -31,8 +31,8 @@ def mm(x, w):
     rec("tern", x); rec("tern", w)
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
-DEFAULTS = dict(d=256, layers=1, heads=4, dh=32, dff=512, pos_qk=0, gate=True,
-                att_k=0.75, tern_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
+DEFAULTS = dict(d=256, layers=1, heads=4, dh=64, dff=512, pos_qk=0, gate=True,
+                att_k=1.1, tern_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
 
 def shapes(c):
     d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]

@@ -21,3 +21,4 @@
 - Rate is constant for 60% of a run, then cosine down to 10%.
 - 2026-12-23 Accuracy jumped whenever the rate decayed: constant rate gives a noise floor. Added "anneal": rate scaled by a single running training-error number (not per weight).
 - Default from here: lowest-digit-first answers, no extra position key/query channels (position embedding only). MSD-first remains a tested option (2 digits, 0.59-0.60 vs 3-4 digits).
+- 2026-12-24 Screen b1 (2-digit add, 1.5M): defaults now dh=64, att_k=1.1, lr=0.002, cap=0.2. tern_k 0.4/1.2 and no gate were much worse. Width 512 and FFN 1536 also help (size experiments).
