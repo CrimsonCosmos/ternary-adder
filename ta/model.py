@@ -32,7 +32,7 @@ def mm(x, w):
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
 DEFAULTS = dict(d=256, layers=1, heads=4, dh=64, dff=512, pos_qk=0, gate=True,
-                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, temp_div=1.5, nvocab=12, seqlen=16)
+                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, pos_every=False, zero_later=False, temp_div=1.5, nvocab=12, seqlen=16)
 
 def shapes(c):
     d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]
@@ -48,7 +48,11 @@ def shapes(c):
 
 def init(c, seed, device="cpu"):
     g = torch.Generator().manual_seed(seed)
-    return {n: (torch.randint(0, 3, s, generator=g) - 1).to(torch.int8).to(device) for n, s in shapes(c).items()}
+    w = {n: (torch.randint(0, 3, s, generator=g) - 1).to(torch.int8).to(device) for n, s in shapes(c).items()}
+    if c["zero_later"]:  # later layers start as identity: their outputs into the stream are all zero
+        for i in range(1, c["layers"]):
+            w[f"{i}.o"].zero_(); w[f"{i}.down"].zero_()
+    return w
 
 def forward(w, c, tok):
     """tok (B,L) token ids -> (B,L,nvocab) logits."""
@@ -62,6 +66,8 @@ def forward(w, c, tok):
     n_allowed = causal.sum(-1).view(1, 1, L, 1)
     rw, taps = c["res_window"], []
     for i in range(c["layers"]):
+        if i and c["pos_every"]:
+            x = tern(x + w["pos"][:L])
         split = lambda t: t.view(B, L, H, -1).transpose(1, 2)
         q, k = split(tern(mm(x, w[f"{i}.q"]))), split(tern(mm(x, w[f"{i}.k"])))
         v = split(tern(mm(x, w[f"{i}.v"])))
