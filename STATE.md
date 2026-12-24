@@ -1,7 +1,7 @@
 # State
 Resume: `nice -n 10 caffeinate -i .venv/bin/python -m ta.run`
 
-- updated: 2026-12-24 04:51
+- updated: 2026-12-24 04:58
 - running: between runs
-- done: 88
-- pending: emb384, scale768, c_add_d256_s1, c_add_d512_s1, c_add_d256_s2, c_add_d512_s2, mul_pairs_d1024
+- done: 89
+- pending: scale768, c_add_d256_s1, c_add_d512_s1, c_add_d256_s2, c_add_d512_s2, mul_pairs_d1024
