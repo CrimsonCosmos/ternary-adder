@@ -1,0 +1,71 @@
+"""Ternary-everywhere transformer. Weights are a plain dict; no nn.Module, no hidden state."""
+import math, torch
+
+TRACE = None  # set to a list to record every value passed between operations
+
+def rec(kind, x):
+    if TRACE is not None:
+        TRACE.append((kind, x.detach()))
+    return x
+
+def tern(x, k=0.75):
+    """Threshold norm + activation, per token. Straight-through, zero gradient where |x|>2t."""
+    t = k * x.detach().abs().mean(-1, keepdim=True)
+    q = (x > t).to(x.dtype) - (x < -t).to(x.dtype)
+    y = x * (x.detach().abs() <= 2 * t)
+    return rec("tern", y + (q - y).detach())
+
+def mm(x, w):
+    rec("tern", x); rec("tern", w)
+    return x @ w  # integer-valued accumulation, thresholded or used as logits right after
+
+DEFAULTS = dict(d=256, layers=1, heads=4, dh=32, dff=512, pos_qk=16, gate=True,
+                att_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
+
+def shapes(c):
+    d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]
+    s = {"emb": (c["nvocab"], d), "pos": (c["seqlen"], d), "out": (d, c["nvocab"])}
+    for i in range(c["layers"]):
+        s |= {f"{i}.q": (d, H * h), f"{i}.k": (d, H * h), f"{i}.v": (d, H * h), f"{i}.o": (H * h, d),
+              f"{i}.up": (d, c["dff"]), f"{i}.down": (c["dff"], d)}
+        if c["gate"]:
+            s[f"{i}.gate"] = (d, c["dff"])
+        if p:
+            s |= {f"{i}.pq": (c["seqlen"], H * p), f"{i}.pk": (c["seqlen"], H * p)}
+    return s
+
+def init(c, seed, device="cpu"):
+    g = torch.Generator().manual_seed(seed)
+    return {n: (torch.randint(0, 3, s, generator=g) - 1).to(torch.int8).to(device) for n, s in shapes(c).items()}
+
+def forward(w, c, tok):
+    """tok (B,L) token ids -> (B,L,nvocab) logits."""
+    B, L = tok.shape
+    H, h, p = c["heads"], c["dh"], c["pos_qk"]
+    rec("tern", w["emb"]); rec("tern", w["pos"])
+    x = tern(w["emb"][tok] + w["pos"][:L])
+    causal = torch.ones(L, L, dtype=torch.bool, device=tok.device).tril()
+    n_allowed = causal.sum(-1).view(1, 1, L, 1)
+    for i in range(c["layers"]):
+        split = lambda t: t.view(B, L, H, -1).transpose(1, 2)
+        q, k = split(tern(mm(x, w[f"{i}.q"]))), split(tern(mm(x, w[f"{i}.k"])))
+        v = split(tern(mm(x, w[f"{i}.v"])))
+        if p:  # 2-bit position code: learned ternary key/query channels per position
+            pq, pk = w[f"{i}.pq"][:L], w[f"{i}.pk"][:L]
+            rec("tern", pq); rec("tern", pk)
+            q = torch.cat([q, pq.view(1, L, H, p).transpose(1, 2).expand(B, -1, -1, -1)], -1)
+            k = torch.cat([k, pk.view(1, L, H, p).transpose(1, 2).expand(B, -1, -1, -1)], -1)
+        s = q @ k.transpose(-1, -2)
+        with torch.no_grad():
+            wth = (s.abs() * causal).sum(-1, keepdim=True) / n_allowed
+            theta = c["att_k"] * wth
+        hard = ((s > theta) & causal).to(x.dtype)
+        soft = ((s - theta) / (2 * wth + 1) + 0.5).clamp(0, 1) * causal
+        m = rec("mask", soft + (hard - soft).detach())
+        o = tern(m @ v).transpose(1, 2).reshape(B, L, H * h)
+        x = tern(x + tern(mm(o, w[f"{i}.o"])))
+        u = tern(mm(x, w[f"{i}.up"]))
+        if c["gate"]:
+            u = rec("tern", u * tern(mm(x, w[f"{i}.gate"])))
+        x = tern(x + tern(mm(u, w[f"{i}.down"])))
+    return mm(x, w["out"]) / (math.sqrt(c["d"]) / c["temp_div"])
