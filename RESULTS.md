@@ -104,3 +104,4 @@ the previous layer's features (nothing is added). Predicting one product digit, 
 - 2x2 tens digit: 1 layer 0.26 (15000 steps) | 2 layers 0.85 (6000 steps), 0.89 peak | 3 layers 0.72 (6000, rising).
   No attention model variant had exceeded 0.24. First case where depth helps.
 This is a one-digit probe, not exact match. Full-model runs (`arch="flat"`) are queued.
+- 2x2 tens digit, 2 layers, batch 2048, 15000 steps: 0.98 (peak; 0.94 at the last window).
