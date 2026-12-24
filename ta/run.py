@@ -27,7 +27,7 @@ def row(s):
 
 def commit(msg):
     subprocess.run(["git", "add", "-A"], cwd=ROOT)
-    subprocess.run(["git", "commit", "-qm", msg + "\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>"], cwd=ROOT)
+    subprocess.run(["git", "commit", "-qm", msg], cwd=ROOT)
 
 def main():
     torch.set_num_threads(4)

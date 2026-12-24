@@ -322,5 +322,156 @@
   "examples": 6000000,
   "evals": 60,
   "advance": 0.8
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "comb_d512_dh128",
+  "examples": 4000000,
+  "d": 512,
+  "dff": 1024,
+  "dh": 128
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "eq_emb512_s1",
+  "examples": 3000000,
+  "d": 512,
+  "dff": 512,
+  "seed": 1
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "eq_ffn1376_s1",
+  "examples": 3000000,
+  "dff": 1376,
+  "seed": 1
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "eq_att224_s1",
+  "examples": 3000000,
+  "dh": 224,
+  "seed": 1
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "eq_emb512_s2",
+  "examples": 3000000,
+  "d": 512,
+  "dff": 512,
+  "seed": 2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "eq_ffn1376_s2",
+  "examples": 3000000,
+  "dff": 1376,
+  "seed": 2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "eq_att224_s2",
+  "examples": 3000000,
+  "dh": 224,
+  "seed": 2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "d512_lr0.001",
+  "examples": 4000000,
+  "d": 512,
+  "dff": 1024,
+  "lr": 0.001
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "d512_lr0.004",
+  "examples": 4000000,
+  "d": 512,
+  "dff": 1024,
+  "lr": 0.004
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "d512_cap0.05",
+  "examples": 4000000,
+  "d": 512,
+  "dff": 1024,
+  "cap": 0.05
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "d512_accum4",
+  "examples": 4000000,
+  "d": 512,
+  "dff": 1024,
+  "accum": 4
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "d512_12M",
+  "examples": 12000000,
+  "d": 512,
+  "dff": 1024
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "name": "comb_d1024_dh128",
+  "examples": 4000000,
+  "d": 1024,
+  "dff": 2048,
+  "dh": 128
  }
 ]

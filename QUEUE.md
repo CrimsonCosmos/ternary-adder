@@ -1,6 +1,5 @@
 # Queue (machine-readable list is queue.json)
-1. Proof: 1-digit addition, trained vs frozen random, 3 seeds.
-2. Add-only curriculum to 4 digits: MSD-first vs reverse (LSD-first).
-3. Depth 1 vs 2, gamma/lr/cap at the new size.
-4. FFN size, attention width, embedding length at equal memory / compute, add+mul.
-5. Combine winners, double size while held-out improves.
+1. Addition, seeds 1-2 of the equal-memory trio.
+2. Flip rate at width 512 (0.001, 0.004), flip cap, accumulated batches, 3x examples.
+3. Combine winners (head 128 + width 512), then double (width 1024).
+4. Multiplication and depth: open. Probe new ideas for minutes each before any long run.

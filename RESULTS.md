@@ -26,3 +26,37 @@ activation threshold 0.4: 0.27; 1.2: 0.02; no gate: 0.34.
 | width 256, attention threshold 1.5 | 665,600 | stuck at 2 digits | | |
 
 Add + multiply together at width 256 (5M): stuck at 2 digits (0.20 / 0.18).
+
+## Size, 4-digit addition (train / held exact; bytes = weights at 2 bits)
+Embedding width (FFN 512 unless noted, 4M examples):
+| width | weights | bytes | train | held | seeds |
+|---|---|---|---|---|---|
+| 128 | 332,800 | 83,200 | 0.61 | 0.59 (stuck at 2 digits) | 1 |
+| 256 | 665,600 | 166,400 | 0.83-0.87 | 0.833 / 0.862 / 0.877 | 3 |
+| 384 | 998,400 | 249,600 | 0.96 | 0.965 | 1 |
+| 512, FFN 1024 | 2,117,632 | 529,408 | 0.94-0.98 | 0.981 / 0.965 / 0.956 | 3 |
+| 768, FFN 1536 | 4,356,096 | 1,089,024 | 0.98 | 0.982 | 1 |
+
+Claim (3 seeds): width 512 beats width 256 at equal examples (held 0.956-0.981 vs 0.833-0.877). It has 3.2x the weights
+and so used 3.2x the training compute; this is not an equal-compute claim.
+
+FFN size (width 256, 4M): 128 -> 0.78 (3 digits), 512 -> 0.86, 1024 -> 0.84.
+Attention head size (width 256, 4M): 32 -> 0.85 (3 digits), 64 -> 0.86, 128 -> 0.96.
+
+Equal memory (~1.33M weights) and equal compute (3M examples), 1 seed, screening only:
+| where the weights went | held |
+|---|---|
+| embedding width 512 | 0.967 |
+| FFN 1376 | 0.953 |
+| head size 224 | 0.906 |
+The gap between the first two is within seed noise.
+
+## Multiplication: fails beyond 1 x 1 digits
+- Finer curriculum (1x1, 2x1, 2x2 and 3x1, ...), 6M examples: both sizes stuck at 2x1. Training accuracy on 2x1
+  plateaued near 0.4 at width 512 (2.1M weights) and 0.5-0.6 at width 1024 (7.4M). 2-digit exact: train 0.06 / 0.10.
+- 1x1 products learn in 1500 steps. The 2x2 tens digit stays at 0.12-0.24 in every variant tried.
+- More layers make things worse, for addition and multiplication (2 layers: curriculum stuck at 1 digit in one run).
+  Zero-initialised later layers, re-adding position and deeper output taps made 2 layers safe but not better.
+- Tried and rejected: each sublayer writing into its own segment of the stream (no sum, no re-threshold).
+  2x1 tens digit, 3000 steps: 1 layer 0.77; 2 layers summed 0.21-0.51, segmented 0.29; 3 layers segmented 0.23.
+  So information lost in the residual re-threshold is not shown to be why depth fails. Cause unknown.
