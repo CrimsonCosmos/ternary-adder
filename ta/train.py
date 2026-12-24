@@ -8,7 +8,7 @@ from . import data, model
 ROOT = Path(__file__).resolve().parent.parent
 DEV = "mps" if torch.backends.mps.is_available() else "cpu"
 RUN = dict(name="tmp", seed=0, ops=["add"], max_level=1, start_level=1, batch=256, accum=1,
-           examples=500_000, lr=0.006, gamma=2.0, cap=0.05, lr_floor=0.1, reverse=False,
+           examples=500_000, lr=0.006, gamma=2.0, cap=0.05, lr_floor=0.1, reverse=True, anneal=0.0, anneal_floor=0.05,
            evals=20, advance=0.9, share_floor=0.25, frozen=False, device=DEV)
 
 def config(over):
@@ -128,16 +128,18 @@ def run(over):
         s = torch.load(ck, weights_only=False)
         wi = {n: v.to(c["device"]) for n, v in s["w"].items()}
         step, level, wall, hist = s["step"], s["level"], s["wall"], s["hist"]
-        sampler.acc = s["group_acc"]
+        sampler.acc = s["group_acc"]; err = s["err"]
     else:
         wi = model.init(c, c["seed"], c["device"])
-        step, level, wall, hist = 0, c["start_level"], 0.0, []
+        step, level, wall, hist, err = 0, c["start_level"], 0.0, [], 1.0
     params = sum(v.numel() for v in wi.values())
     losses, flips, t0 = [], [], time.time()
     while step < steps:
         rng = np.random.default_rng([c["seed"], step])
         frac = step / steps
         rate = c["lr"] * (c["lr_floor"] + (1 - c["lr_floor"]) * 0.5 * (1 + math.cos(math.pi * max(0.0, frac - 0.6) / 0.4)))
+        if c["anneal"]:  # one global number: rate follows the recent training error
+            rate *= max(c["anneal_floor"], min(1.0, 2 * err)) ** c["anneal"]
         batches, gs = [], []
         for _ in range(c["accum"]):
             g, (o, a, b, ans) = sampler.draw(c["batch"], level, rng)
@@ -145,6 +147,7 @@ def run(over):
             gs.append(g)
         wi, loss, fl, ok = train_step(wi, c, batches, rate, step)
         sampler.update(np.concatenate(gs), ok)
+        err += 0.05 * (1 - float(ok.mean()) - err)
         losses.append(loss); flips.append(fl / params)
         step += 1
         if step % every == 0 or step == steps:
@@ -160,7 +163,7 @@ def run(over):
             if rec["train"] >= c["advance"] and level < c["max_level"]:
                 level += 1
             torch.save(dict(w={n: v.cpu() for n, v in wi.items()}, step=step, level=level, wall=rec["wall"],
-                            hist=hist, group_acc=sampler.acc, cfg=c), ck)
+                            hist=hist, group_acc=sampler.acc, err=err, cfg=c), ck)
             battery_wait()
     last = hist[-1]
     summary = dict(name=c["name"], cfg=c, params=params, bytes_2bit=params // 4, level=level,

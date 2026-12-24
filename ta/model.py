@@ -29,7 +29,7 @@ def mm(x, w):
     rec("tern", x); rec("tern", w)
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
-DEFAULTS = dict(d=256, layers=1, heads=4, dh=32, dff=512, pos_qk=16, gate=True,
+DEFAULTS = dict(d=256, layers=1, heads=4, dh=32, dff=512, pos_qk=0, gate=True,
                 att_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
 
 def shapes(c):

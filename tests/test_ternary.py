@@ -29,7 +29,7 @@ def test_saved_state_is_ternary_only(tmp_path, monkeypatch):
     train.run(dict(name="t", examples=256, batch=64, evals=2, d=32, dff=32, heads=2, dh=8, pos_qk=4,
                    layers=1, device="cpu", lr=0.1, cap=0.5))
     s = torch.load(tmp_path / "runs/t/ck.pt", weights_only=False)
-    assert set(s) == {"w", "step", "level", "wall", "hist", "group_acc", "cfg"}  # no optimizer, no latent weights
+    assert set(s) == {"w", "step", "level", "wall", "hist", "group_acc", "err", "cfg"}  # no optimizer, no latent weights
     c = s["cfg"]
     assert {n: tuple(v.shape) for n, v in s["w"].items()} == model.shapes(c)
     assert all(v.dtype == torch.int8 and ternary(v) for v in s["w"].values())

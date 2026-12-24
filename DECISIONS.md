@@ -19,3 +19,5 @@
 - Carries: number of output columns with a nonzero carry-out in column-wise long addition / multiplication.
 - 2026-12-23 Screening on copy and unit-digit probes (seed 0): flip cap/rate must be far gentler than first tried (avalanche at cap 0.3); gamma 2 and a lower loss temperature (temp_div 1.5) help most. One wide layer learned the unit digit of a+b to 0.99 in 400k examples; two or three layers reached 0.2-0.6. New defaults: 1 layer, d=256, dff=512, batch 256, lr 0.006, gamma 2, cap 0.05.
 - Rate is constant for 60% of a run, then cosine down to 10%.
+- 2026-12-23 Accuracy jumped whenever the rate decayed: constant rate gives a noise floor. Added "anneal": rate scaled by a single running training-error number (not per weight).
+- Default from here: lowest-digit-first answers, no extra position key/query channels (position embedding only). MSD-first remains a tested option (2 digits, 0.59-0.60 vs 3-4 digits).
