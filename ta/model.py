@@ -32,7 +32,7 @@ def mm(x, w):
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
 DEFAULTS = dict(d=256, layers=1, heads=4, dh=64, dff=512, pos_qk=0, gate=True,
-                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, pos_every=False, zero_later=False, temp_div=1.5, nvocab=12, seqlen=16)
+                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, pos_every=False, zero_later=False, att_pos_only=False, temp_div=1.5, nvocab=12, seqlen=16)
 
 def shapes(c):
     d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]
@@ -71,6 +71,8 @@ def forward(w, c, tok):
         split = lambda t: t.view(B, L, H, -1).transpose(1, 2)
         q, k = split(tern(mm(x, w[f"{i}.q"]))), split(tern(mm(x, w[f"{i}.k"])))
         v = split(tern(mm(x, w[f"{i}.v"])))
+        if c["att_pos_only"]:  # scores depend on positions only: content-free learned ternary queries/keys
+            q, k = q[..., :0], k[..., :0]
         if p:  # 2-bit position code: learned ternary key/query channels per position
             pq, pk = w[f"{i}.pq"][:L], w[f"{i}.pk"][:L]
             rec("tern", pq); rec("tern", pk)
