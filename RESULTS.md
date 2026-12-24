@@ -60,3 +60,23 @@ The gap between the first two is within seed noise.
 - Tried and rejected: each sublayer writing into its own segment of the stream (no sum, no re-threshold).
   2x1 tens digit, 3000 steps: 1 layer 0.77; 2 layers summed 0.21-0.51, segmented 0.29; 3 layers segmented 0.23.
   So information lost in the residual re-threshold is not shown to be why depth fails. Cause unknown.
+
+## Round 2 (4-digit addition)
+Best so far, scored on 1,000,000 problems drawn from all held-out ones (`python -m ta.final`, results/final.tsv):
+| model (4M examples, seed 0) | weights | bytes | exact | wrong |
+|---|---|---|---|---|
+| width 1024, FFN 2048, head 128 | 8,429,568 | 2,107,392 | 99.755% | 2,453 |
+| width 512, FFN 1024, 4 batches accumulated | 2,117,632 | 529,408 | 99.03% | 9,741 |
+| width 512, FFN 1024, head 128 | 2,641,920 | 660,480 | 98.93% | 10,741 |
+
+Equal memory and compute, now 3 seeds (held exact, 1000 samples):
+| where the weights went | seeds 0 / 1 / 2 | mean |
+|---|---|---|
+| embedding width 512 | 0.967 / 0.946 / 0.947 | 0.953 |
+| FFN 1376 | 0.953 / 0.889 / 0.818 | 0.887 |
+| head size 224 | 0.906 / 0.797 / 0.962 | 0.888 |
+Width leads on average and varies least; the best runs of the other two overlap it.
+
+Training method at width 512 (seed 0, held; base is 0.981, but its seeds span 0.956-0.981, so treat all as ties
+except as noted): rate 0.001 0.979; rate 0.004 0.944; cap 0.05 0.983; accumulate 4 batches 0.991 (needs seeds).
+3x more examples gave 0.939, hovering at 0.92-0.96 from 1.5M on. More training not helping is unexplained.

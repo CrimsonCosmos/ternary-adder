@@ -473,5 +473,82 @@
   "d": 1024,
   "dff": 2048,
   "dh": 128
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "examples": 4000000,
+  "name": "d512_accum4_s1",
+  "d": 512,
+  "dff": 1024,
+  "accum": 4,
+  "seed": 1
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "examples": 4000000,
+  "name": "d512_accum4_s2",
+  "d": 512,
+  "dff": 1024,
+  "accum": 4,
+  "seed": 2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "examples": 4000000,
+  "name": "d512_accum16",
+  "d": 512,
+  "dff": 1024,
+  "accum": 16
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "examples": 4000000,
+  "name": "comb_d1024_accum4",
+  "d": 1024,
+  "dff": 2048,
+  "dh": 128,
+  "accum": 4
+ },
+ {
+  "name": "mul_pairs_d512_accum4",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "pairs": true,
+  "d": 512,
+  "dff": 1024,
+  "accum": 4,
+  "examples": 6000000,
+  "evals": 60,
+  "advance": 0.8
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "evals": 40,
+  "examples": 4000000,
+  "name": "comb_d2048_dh128",
+  "d": 2048,
+  "dff": 4096,
+  "dh": 128
  }
 ]
