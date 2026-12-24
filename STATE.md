@@ -1,7 +1,7 @@
 # State
 Resume: `nice -n 10 caffeinate -i .venv/bin/python -m ta.run`
 
-- updated: 2026-12-24 11:42
+- updated: 2026-12-24 13:35
 - running: between runs
-- done: 113
-- pending: comb_d2048_dh128
+- done: 114
+- pending: none
