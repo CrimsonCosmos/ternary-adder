@@ -21,16 +21,18 @@ class Tern(torch.autograd.Function):
     def backward(ctx, g):
         return g * ctx.saved_tensors[0], None
 
-def tern(x, k=0.75):
+TERN_K = 0.75
+
+def tern(x, k=None):
     """Threshold norm + activation, per token."""
-    return rec("tern", Tern.apply(x, k))
+    return rec("tern", Tern.apply(x, TERN_K if k is None else k))
 
 def mm(x, w):
     rec("tern", x); rec("tern", w)
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
 DEFAULTS = dict(d=256, layers=1, heads=4, dh=32, dff=512, pos_qk=0, gate=True,
-                att_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
+                att_k=0.75, tern_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
 
 def shapes(c):
     d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]
@@ -50,6 +52,8 @@ def init(c, seed, device="cpu"):
 
 def forward(w, c, tok):
     """tok (B,L) token ids -> (B,L,nvocab) logits."""
+    global TERN_K
+    TERN_K = c["tern_k"]
     B, L = tok.shape
     H, h, p = c["heads"], c["dh"], c["pos_qk"]
     rec("tern", w["emb"]); rec("tern", w["pos"])
