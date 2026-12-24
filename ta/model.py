@@ -8,12 +8,22 @@ def rec(kind, x):
         TRACE.append((kind, x.detach()))
     return x
 
+class Tern(torch.autograd.Function):
+    """sign(x) where |x|>t else 0; gradient passes straight through where |x|<=2t."""
+    @staticmethod
+    def forward(ctx, x, k):
+        ax = x.abs()
+        t = k * ax.mean(-1, keepdim=True)
+        ctx.save_for_backward(ax <= 2 * t)
+        return x.sign() * (ax > t)
+
+    @staticmethod
+    def backward(ctx, g):
+        return g * ctx.saved_tensors[0], None
+
 def tern(x, k=0.75):
-    """Threshold norm + activation, per token. Straight-through, zero gradient where |x|>2t."""
-    t = k * x.detach().abs().mean(-1, keepdim=True)
-    q = (x > t).to(x.dtype) - (x < -t).to(x.dtype)
-    y = x * (x.detach().abs() <= 2 * t)
-    return rec("tern", y + (q - y).detach())
+    """Threshold norm + activation, per token."""
+    return rec("tern", Tern.apply(x, k))
 
 def mm(x, w):
     rec("tern", x); rec("tern", w)
