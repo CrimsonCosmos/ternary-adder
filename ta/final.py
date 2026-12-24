@@ -1,10 +1,10 @@
 """Exact match of saved checkpoints on a large uniform sample of ALL held-out problems.  python -m ta.final [n] name..."""
 import sys, numpy as np, torch
-from . import data, train
+from . import data, model, train
 
 def score(name, n=1_000_000, op="add"):
     s = torch.load(train.ROOT / "runs" / name / "ck.pt", weights_only=False)
-    c = s["cfg"]
+    c = {**model.DEFAULTS, **s["cfg"]}  # older checkpoints lack newer keys (defaults = old behaviour)
     k = data.OPS.index(op)
     idx = np.memmap(data.ROOT / f"{op}_held.idx", np.uint32, "r")
     ix = np.asarray(idx[np.sort(np.random.default_rng(1).choice(len(idx), min(n, len(idx)), replace=False))], np.int64)

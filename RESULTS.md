@@ -80,3 +80,19 @@ Width leads on average and varies least; the best runs of the other two overlap 
 Training method at width 512 (seed 0, held; base is 0.981, but its seeds span 0.956-0.981, so treat all as ties
 except as noted): rate 0.001 0.979; rate 0.004 0.944; cap 0.05 0.983; accumulate 4 batches 0.991 (needs seeds).
 3x more examples gave 0.939, hovering at 0.92-0.96 from 1.5M on. More training not helping is unexplained.
+
+## Round 3 (4-digit addition)
+| model (4M examples, seed 0) | weights | bytes | exact on 1,000,000 held-out | wrong |
+|---|---|---|---|---|
+| width 2048, FFN 4096, head 128 | 29,442,048 | 7,360,512 | 99.914% | 857 |
+| width 1024, FFN 2048, head 128, accumulate 4 | 8,429,568 | 2,107,392 | 99.854% | 1,456 |
+| width 1024, FFN 2048, head 128 | 8,429,568 | 2,107,392 | 99.755% | 2,453 |
+
+Accumulating 4 batches, width 512 / FFN 1024, 200,000 held-out each:
+| | seed 0 | seed 1 | seed 2 | mean |
+|---|---|---|---|---|
+| batch 256 | 97.94 | 96.13 | 95.05 | 96.4 |
+| 4 x 256 | 98.99 | 98.49 | 97.58 | 98.4 |
+Better in every seed pair at the same examples (so 4x fewer updates); the ranges overlap slightly. 16 x 256 at the
+same examples was worse (0.934 held, seed 0): too few updates.
+Multiplication with 4 batches accumulated: unchanged, stuck at 2x1 (stage accuracy about 0.5).
