@@ -550,5 +550,92 @@
   "d": 2048,
   "dff": 4096,
   "dh": 128
+ },
+ {
+  "name": "flat1_mul",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 1,
+  "examples": 8000000,
+  "evals": 80,
+  "pairs": true,
+  "advance": 0.8
+ },
+ {
+  "name": "flat1_add",
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 1,
+  "examples": 4000000,
+  "evals": 40
+ },
+ {
+  "name": "flat2_mul",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "examples": 8000000,
+  "evals": 80,
+  "pairs": true,
+  "advance": 0.8
+ },
+ {
+  "name": "flat2_add",
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "examples": 4000000,
+  "evals": 40
+ },
+ {
+  "name": "flat2_mul_accum4",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "accum": 4,
+  "examples": 8000000,
+  "evals": 80,
+  "pairs": true,
+  "advance": 0.8
+ },
+ {
+  "name": "flat3_mul",
+  "ops": [
+   "mul"
+  ],
+  "max_level": 4,
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 3,
+  "examples": 8000000,
+  "evals": 80,
+  "pairs": true,
+  "advance": 0.8
  }
 ]

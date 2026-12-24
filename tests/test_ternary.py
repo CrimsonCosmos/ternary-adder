@@ -13,7 +13,7 @@ def batch(n=64):
     return torch.from_numpy(data.tokens(0, a, b, a + b))
 
 def test_forward_is_ternary():
-    for over in (dict(), dict(pos_qk=0, gate=False, layers=3)):
+    for over in (dict(), dict(pos_qk=0, gate=False, layers=3), dict(arch="flat", layers=3, d=16, dff=64)):
         c = train.config(over)
         w = {n: v.float() for n, v in model.init(c, 0).items()}
         model.TRACE = []
@@ -45,3 +45,10 @@ def test_training_step_changes_only_by_single_steps():
 def test_token_format():
     t = data.tokens(0, np.array([24]), np.array([25]), np.array([600]))
     assert "".join("0123456789+*"[i] for i in t[0]) == "0024+002500000600"
+
+def test_flat_is_causal():
+    c = train.config(dict(arch="flat", layers=2, d=16, dff=64))
+    w = {n: v.float() for n, v in model.init(c, 0).items()}
+    a, b = batch()[:, :16], batch()[:, :16].clone()
+    b[:, 10:] = (b[:, 10:] + 1) % 10
+    assert torch.equal(model.forward(w, c, a)[:, :10], model.forward(w, c, b)[:, :10])

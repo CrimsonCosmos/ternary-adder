@@ -96,3 +96,11 @@ Accumulating 4 batches, width 512 / FFN 1024, 200,000 held-out each:
 Better in every seed pair at the same examples (so 4x fewer updates); the ranges overlap slightly. 16 x 256 at the
 same examples was worse (0.934 held, seed 0): too few updates.
 Multiplication with 4 batches accumulated: unchanged, stuck at 2x1 (stage accuracy about 0.5).
+
+## Why multiplication failed: attention and summed residuals (diagnostic, `python -m ta.flat`)
+No attention: the 9 problem tokens side by side into ternary gated layers. Later layers read the input again next to
+the previous layer's features (nothing is added). Predicting one product digit, hidden 1024, seed 0:
+- 2x1 tens digit: 1.00 in 3000 steps (12 s). The attention model reached 0.43-0.86.
+- 2x2 tens digit: 1 layer 0.26 (15000 steps) | 2 layers 0.85 (6000 steps), 0.89 peak | 3 layers 0.72 (6000, rising).
+  No attention model variant had exceeded 0.24. First case where depth helps.
+This is a one-digit probe, not exact match. Full-model runs (`arch="flat"`) are queued.
