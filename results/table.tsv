@@ -1,3 +1,4 @@
 name	seed	level	train	held	loss	params	bytes	examples	flips	wall_s
 proof_trained_s0	0	1	0.458	0.0	0.161	536576	134144	499968	4.0e-04	74.4
 proof_frozen_s0	0	1	0.0	0.0	2.943	536576	134144	25600	0.0e+00	3.6
+proof_trained_s1	1	1	0.552	0.25	0.142	536576	134144	499968	3.7e-04	73.7
