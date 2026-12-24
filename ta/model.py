@@ -11,28 +11,28 @@ def rec(kind, x):
 class Tern(torch.autograd.Function):
     """sign(x) where |x|>t else 0; gradient passes straight through where |x|<=2t."""
     @staticmethod
-    def forward(ctx, x, k):
+    def forward(ctx, x, k, window):
         ax = x.abs()
         t = k * ax.mean(-1, keepdim=True)
-        ctx.save_for_backward(ax <= 2 * t)
+        ctx.save_for_backward(ax <= window * t)
         return x.sign() * (ax > t)
 
     @staticmethod
     def backward(ctx, g):
-        return g * ctx.saved_tensors[0], None
+        return g * ctx.saved_tensors[0], None, None
 
 TERN_K = 0.75
 
-def tern(x, k=None):
+def tern(x, window=2.0):
     """Threshold norm + activation, per token."""
-    return rec("tern", Tern.apply(x, TERN_K if k is None else k))
+    return rec("tern", Tern.apply(x, TERN_K, window))
 
 def mm(x, w):
     rec("tern", x); rec("tern", w)
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
 DEFAULTS = dict(d=256, layers=1, heads=4, dh=64, dff=512, pos_qk=0, gate=True,
-                att_k=1.1, tern_k=0.75, temp_div=1.5, nvocab=12, seqlen=16)
+                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, temp_div=1.5, nvocab=12, seqlen=16)
 
 def shapes(c):
     d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]
@@ -60,6 +60,7 @@ def forward(w, c, tok):
     x = tern(w["emb"][tok] + w["pos"][:L])
     causal = torch.ones(L, L, dtype=torch.bool, device=tok.device).tril()
     n_allowed = causal.sum(-1).view(1, 1, L, 1)
+    rw, taps = c["res_window"], []
     for i in range(c["layers"]):
         split = lambda t: t.view(B, L, H, -1).transpose(1, 2)
         q, k = split(tern(mm(x, w[f"{i}.q"]))), split(tern(mm(x, w[f"{i}.k"])))
@@ -77,9 +78,14 @@ def forward(w, c, tok):
         soft = ((s - theta) / (2 * wth + 1) + 0.5).clamp(0, 1) * causal
         m = rec("mask", soft + (hard - soft).detach())
         o = tern(m @ v).transpose(1, 2).reshape(B, L, H * h)
-        x = tern(x + tern(mm(o, w[f"{i}.o"])))
+        a = tern(mm(o, w[f"{i}.o"]))
+        if not c["parallel"]:
+            x = tern(x + a, rw)
         u = tern(mm(x, w[f"{i}.up"]))
         if c["gate"]:
             u = rec("tern", u * tern(mm(x, w[f"{i}.gate"])))
-        x = tern(x + tern(mm(u, w[f"{i}.down"])))
-    return mm(x, w["out"]) / (math.sqrt(c["d"]) / c["temp_div"])
+        f = tern(mm(u, w[f"{i}.down"]))
+        x = tern(x + a + f, rw) if c["parallel"] else tern(x + f, rw)
+        taps.append(x)
+    logits = sum(mm(t, w["out"]) for t in taps) / len(taps) if c["deep_out"] else mm(x, w["out"])
+    return logits / (math.sqrt(c["d"]) / c["temp_div"])
