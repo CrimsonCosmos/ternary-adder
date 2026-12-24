@@ -1,7 +1,7 @@
 # State
 Resume: `nice -n 10 caffeinate -i .venv/bin/python -m ta.run`
 
-- updated: 2026-12-23 23:21
+- updated: 2026-12-23 23:29
 - running: between runs
-- done: 29
-- pending: cur_rev_l2
+- done: 30
+- pending: none
