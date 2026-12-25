@@ -863,5 +863,37 @@
   "posemb": true,
   "name": "p_hidden4096",
   "lr": 0.001
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 20000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_long_f2_h2048",
+  "dff": 2048,
+  "layers": 2
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 20000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_long_f3_h1024",
+  "dff": 1024,
+  "layers": 3
  }
 ]

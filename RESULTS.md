@@ -127,3 +127,15 @@ batch 1024 0.109 / 0.048 | hidden 2048 0.170 / 0.123 | width 128 0.103 / 0.062 |
 Only the larger hidden layer clearly helps. Lower flip rate is not the large win expected.
 Next: the input was tern(token + position), a lossy step the one-digit probe did not have. Testing one learned row
 per (position, token) instead (`posemb`).
+
+## Per-position embeddings (`posemb`, seed 0, one run each)
+Attention-free multiplication, 2M examples (2-digit exact train / held):
+| hidden | token + position (re-thresholded) | one row per (position, token) |
+|---|---|---|
+| 1024 | 0.107 / 0.072 | 0.170 / 0.152 |
+| 2048 | 0.170 / 0.123 | 0.200 / 0.157 |
+| 4096 | | 0.251 / 0.169 |
+A clear help at hidden 1024, smaller at 2048. Rate .001 was no better than .002.
+Attention model, addition, 4M examples: it hurts. Width 256 stuck at 2 digits (was 4 digits, 0.83);
+width 512 0.93 / 0.93 (was 0.98). So posemb is used for the attention-free design only.
+2-digit multiplication is still far from solved.
