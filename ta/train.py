@@ -133,6 +133,10 @@ def run(over):
     else:
         wi = model.init(c, c["seed"], c["device"])
         step, level, wall, hist, err = 0, c["start_level"], 0.0, [], 1.0
+        if c.get("init_from"):  # warm start: another run's ternary weights and curriculum position, nothing else
+            s = torch.load(ROOT / "runs" / c["init_from"] / "ck.pt", weights_only=False)
+            wi = {n: v.to(c["device"]) for n, v in s["w"].items()}
+            level, sampler.acc = s["level"], s["group_acc"]
     params = sum(v.numel() for v in wi.values())
     losses, flips, t0 = [], [], time.time()
     while step < steps:

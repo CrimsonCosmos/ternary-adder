@@ -139,3 +139,12 @@ A clear help at hidden 1024, smaller at 2048. Rate .001 was no better than .002.
 Attention model, addition, 4M examples: it hurts. Width 256 stuck at 2 digits (was 4 digits, 0.83);
 width 512 0.93 / 0.93 (was 0.98). So posemb is used for the attention-free design only.
 2-digit multiplication is still far from solved.
+
+## Long multiplication runs (attention-free, per-position embeddings, 20M examples, seed 0)
+| model | weights | 2-digit exact train / held | 3-digit |
+|---|---|---|---|
+| 2 layers, hidden 2048 | 21,533,696 | 0.305 / 0.277 | 0.01 |
+| 3 layers, hidden 1024 | 13,001,728 | 0.323 / 0.273 | 0.01 |
+Neither solves 2-digit products. Train equals held-out, so this is not memorizing. The 2x2 stage sat near 0.26 from
+3M to 15M examples and climbed to 0.55 only while the flip rate decayed; it was still rising at the end.
+Continuation runs (same weights, `init_from`) test whether a lower rate or a larger batch keeps it rising.

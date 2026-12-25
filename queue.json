@@ -895,5 +895,41 @@
   "name": "m_long_f3_h1024",
   "dff": 1024,
   "layers": 3
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 20000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_cont_lowrate",
+  "dff": 1024,
+  "layers": 3,
+  "init_from": "m_long_f3_h1024",
+  "lr": 0.0005
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 20000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_cont_batch2048",
+  "dff": 1024,
+  "layers": 3,
+  "init_from": "m_long_f3_h1024",
+  "batch": 2048
  }
 ]
