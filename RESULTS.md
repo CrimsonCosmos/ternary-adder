@@ -155,3 +155,12 @@ Continuations of the 3-layer run, 20M more examples each (2-digit held / 2x2 sta
 | rate .0005, batch 256 | 0.24 | 0.50 (flat) |
 | rate .002, batch 2048 | 0.44 (train 0.50) | 0.77 (still rising) |
 Batch size, not flip rate, is the lever: the gradient behind each flip decision was too noisy. 1 seed.
+
+40M more examples each from the batch-2048 weights (2-digit means operands up to 2 digits; 1 seed):
+| continuation | 2-digit train / held | 2x2 stage |
+|---|---|---|
+| batch 2048 | 0.58 / 0.53 | 0.80 (reached the 0.8 threshold at the last evaluation) |
+| batch 2048 x 4 accumulated (8192) | 0.51 / 0.45 | 0.78 |
+The 2x2 stage is now passed, after 100M examples over four chained runs. No training on 3x2 yet, and 3-digit
+products are still about 1% exact. Accumulating 4 batches was not better at equal examples (4x fewer updates).
+Next: the full curriculum from scratch at batch 2048, 3 seeds, to see whether the chain of warm starts mattered.

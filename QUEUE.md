@@ -1,4 +1,4 @@
 # Queue (machine-readable list is queue.json)
-1. Multiplication: continue the 3-layer attention-free model with a lower flip rate, and with batch 2048.
-2. If one breaks the 2x2 stage, give it the full curriculum from scratch and 3 seeds.
+1. Multiplication, attention-free 3-layer, from scratch, batch 2048, 60M examples, seeds 0 1 2.
+2. Then the same at hidden 2048, seed 0 (does doubling improve held-out?).
 3. Addition: done for now (99.9% at width 2048); attention model, no per-position embeddings.

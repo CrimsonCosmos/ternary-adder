@@ -968,5 +968,77 @@
   "init_from": "m_cont_batch2048",
   "batch": 2048,
   "accum": 4
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 60000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_full_b2048_s0",
+  "dff": 1024,
+  "layers": 3,
+  "batch": 2048,
+  "seed": 0
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 60000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_full_b2048_s1",
+  "dff": 1024,
+  "layers": 3,
+  "batch": 2048,
+  "seed": 1
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 60000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_full_b2048_s2",
+  "dff": 1024,
+  "layers": 3,
+  "batch": 2048,
+  "seed": 2
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 60000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_full_h2048_s0",
+  "dff": 2048,
+  "layers": 3,
+  "batch": 2048,
+  "seed": 0
  }
 ]
