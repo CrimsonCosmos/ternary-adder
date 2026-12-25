@@ -53,3 +53,11 @@ def test_flat_is_causal():
     b[:, 10:] = (b[:, 10:] + 1) % 10
     la, lb = model.forward(w, c, a), model.forward(w, c, b)
     assert la.shape == (len(a), 16, 12) and torch.equal(la[:, :10], lb[:, :10]) and not torch.equal(la[:, 10:], lb[:, 10:])
+
+def test_warm_start_copies_only_weights(tmp_path, monkeypatch):
+    monkeypatch.setattr(train, "ROOT", tmp_path)
+    base = dict(batch=64, d=16, dff=32, arch="flat", device="cpu", evals=1)
+    train.run(dict(name="a", examples=128, **base))
+    train.run(dict(name="b", examples=64, init_from="a", lr=0.0, **base))
+    a, b = (torch.load(tmp_path / f"runs/{n}/ck.pt", weights_only=False) for n in "ab")
+    assert all(torch.equal(a["w"][n], b["w"][n]) for n in a["w"]) and b["step"] == 1

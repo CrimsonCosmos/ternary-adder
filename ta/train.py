@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEV = "mps" if torch.backends.mps.is_available() else "cpu"
 RUN = dict(name="tmp", seed=0, ops=["add"], max_level=1, start_level=1, batch=256, accum=1,
            examples=500_000, lr=0.002, gamma=2.0, cap=0.2, lr_floor=0.1, reverse=True, anneal=0.0, anneal_floor=0.05,
-           evals=20, advance=0.9, share_floor=0.25, pairs=False, frozen=False, device=DEV)
+           evals=20, advance=0.9, share_floor=0.25, pairs=False, frozen=False, init_from="", device=DEV)
 
 def config(over):
     bad = set(over) - set(RUN) - set(model.DEFAULTS)
