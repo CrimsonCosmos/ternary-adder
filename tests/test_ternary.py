@@ -13,7 +13,7 @@ def batch(n=64):
     return torch.from_numpy(data.tokens(0, a, b, a + b))
 
 def test_forward_is_ternary():
-    for over in (dict(), dict(pos_qk=0, gate=False, layers=3), dict(arch="flat", layers=3, d=16, dff=64)):
+    for over in (dict(), dict(pos_qk=0, gate=False, layers=3), dict(arch="flat", layers=3, d=16, dff=64), dict(posemb=True), dict(arch="flat", posemb=True, d=16, dff=64)):
         c = train.config(over)
         w = {n: v.float() for n, v in model.init(c, 0).items()}
         model.TRACE = []

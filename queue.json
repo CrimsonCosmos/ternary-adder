@@ -770,5 +770,98 @@
   "evals": 20,
   "name": "s_temp3",
   "temp_div": 3
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "posemb": true,
+  "name": "p_base"
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "posemb": true,
+  "name": "p_lr0.001",
+  "lr": 0.001
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 2048,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "posemb": true,
+  "name": "p_hidden2048",
+  "lr": 0.001
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "posemb": true,
+  "name": "posemb_add_d256"
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 4,
+  "examples": 4000000,
+  "evals": 40,
+  "posemb": true,
+  "name": "posemb_add_d512",
+  "d": 512,
+  "dff": 1024
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 4096,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "posemb": true,
+  "name": "p_hidden4096",
+  "lr": 0.001
  }
 ]

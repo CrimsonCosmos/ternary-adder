@@ -32,12 +32,13 @@ def mm(x, w):
     return x @ w  # integer-valued accumulation, thresholded or used as logits right after
 
 DEFAULTS = dict(d=256, layers=1, heads=4, dh=64, dff=512, pos_qk=0, gate=True,
-                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, pos_every=False, zero_later=False, att_pos_only=False, temp_div=1.5, arch="attn", nvocab=12, seqlen=16)
+                att_k=1.1, tern_k=0.75, res_window=2.0, parallel=False, deep_out=False, pos_every=False, zero_later=False, att_pos_only=False, temp_div=1.5, arch="attn", posemb=False, nvocab=12, seqlen=16)
 
 def shapes(c):
+    nemb = c["nvocab"] * (c["seqlen"] if c["posemb"] else 1)
     if c["arch"] == "flat":
         d, H, L = c["d"], c["dff"], c["seqlen"]
-        s = {"emb": (c["nvocab"], d), "pos": (L, d), "out": (H, c["nvocab"])}
+        s = {"emb": (nemb, d), "pos": (L, d), "out": (H, c["nvocab"])}
         for i in range(c["layers"]):
             n = (L + 1) * d + (H if i else 0)
             if i:
@@ -45,7 +46,7 @@ def shapes(c):
             s |= {f"{i}.up": (n, H), f"{i}.gate": (n, H)}
         return s
     d, H, h, p = c["d"], c["heads"], c["dh"], c["pos_qk"]
-    s = {"emb": (c["nvocab"], d), "pos": (c["seqlen"], d), "out": (d, c["nvocab"])}
+    s = {"emb": (nemb, d), "pos": (c["seqlen"], d), "out": (d, c["nvocab"])}
     for i in range(c["layers"]):
         s |= {f"{i}.q": (d, H * h), f"{i}.k": (d, H * h), f"{i}.v": (d, H * h), f"{i}.o": (H * h, d),
               f"{i}.up": (d, c["dff"]), f"{i}.down": (c["dff"], d)}
@@ -63,12 +64,20 @@ def init(c, seed, device="cpu"):
             w[f"{i}.o"].zero_(); w[f"{i}.down"].zero_()
     return w
 
+def embed(w, c, tok):
+    """Ternary input vector per token. posemb: one learned row per (position, token), so nothing is lost
+    by summing token and position codes and re-thresholding."""
+    L = tok.shape[1]
+    if c["posemb"]:
+        return tern(w["emb"][tok + torch.arange(L, device=tok.device) * c["nvocab"]])
+    return tern(w["emb"][tok] + w["pos"][:L])
+
 def forward_flat(w, c, tok):
     """No attention: position t sees tokens 0..t side by side (later slots are 0) plus its own position code.
     Layers never add: each one reads the input again next to the previous layer's features."""
     B, L = tok.shape
     rec("tern", w["emb"]); rec("tern", w["pos"])
-    x = tern(w["emb"][tok] + w["pos"][:L])
+    x = embed(w, c, tok)
     d = x.shape[-1]
     seen = rec("mask", torch.ones(c["seqlen"], c["seqlen"], device=tok.device).tril()[:L].repeat_interleave(d, 1))
     x = torch.cat([x, x.new_zeros(B, c["seqlen"] - L, d)], 1).flatten(1)
@@ -91,7 +100,7 @@ def forward(w, c, tok):
     B, L = tok.shape
     H, h, p = c["heads"], c["dh"], c["pos_qk"]
     rec("tern", w["emb"]); rec("tern", w["pos"])
-    x = tern(w["emb"][tok] + w["pos"][:L])
+    x = embed(w, c, tok)
     causal = torch.ones(L, L, dtype=torch.bool, device=tok.device).tril()
     n_allowed = causal.sum(-1).view(1, 1, L, 1)
     rw, taps = c["res_window"], []
