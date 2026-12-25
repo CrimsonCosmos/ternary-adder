@@ -51,4 +51,5 @@ def test_flat_is_causal():
     w = {n: v.float() for n, v in model.init(c, 0).items()}
     a, b = batch()[:, :16], batch()[:, :16].clone()
     b[:, 10:] = (b[:, 10:] + 1) % 10
-    assert torch.equal(model.forward(w, c, a)[:, :10], model.forward(w, c, b)[:, :10])
+    la, lb = model.forward(w, c, a), model.forward(w, c, b)
+    assert la.shape == (len(a), 16, 12) and torch.equal(la[:, :10], lb[:, :10]) and not torch.equal(la[:, 10:], lb[:, 10:])

@@ -105,3 +105,18 @@ the previous layer's features (nothing is added). Predicting one product digit, 
   No attention model variant had exceeded 0.24. First case where depth helps.
 This is a one-digit probe, not exact match. Full-model runs (`arch="flat"`) are queued.
 - 2x2 tens digit, 2 layers, batch 2048, 15000 steps: 0.98 (peak; 0.94 at the last window).
+
+## Attention-free design, full model, exact match (width 64 per token, hidden 1024, seed 0)
+| run | weights | examples | result |
+|---|---|---|---|
+| add, 2 layers | 7,616,256 | 4M | 4 digits: train 0.925 / held 0.922 |
+| add, 1 layer | 2,242,304 | 4M | stuck at 2 digits (0.76 / 0.67) |
+| mul, 1 layer | 2,242,304 | 8M | stage 2x1 reached at the very end; 2-digit 0.03 |
+| mul, 2 layers | 7,616,256 | 8M | stage 2x2/3x1 reached at the end; 2-digit 0.14 / 0.12 |
+| mul, 2 layers, 4 batches accumulated | 7,616,256 | 8M | same: 2-digit 0.13 / 0.10 |
+| mul, 3 layers | 12,990,208 | 8M | furthest: 2-digit 0.20 / 0.20, 2x2/3x1 stage 0.42 |
+
+Multiplication still does not work. It does advance further than any attention model (which never passed 2x1), and
+depth now helps. For addition the attention model remains much better (99.8% at 8.4M weights).
+In every multiplication run the newest stage sat near 0.4-0.6 and climbed steeply once the flip rate started to decay
+(last 40% of the run), which suggests the constant flip rate is a noise floor. Being tested next.

@@ -637,5 +637,138 @@
   "evals": 80,
   "pairs": true,
   "advance": 0.8
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_base"
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_lr0.0005",
+  "lr": 0.0005
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_lr0.001",
+  "lr": 0.001
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_lr0.004",
+  "lr": 0.004
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_batch1024",
+  "batch": 1024
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 2048,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_hidden2048"
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 128,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_width128"
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "dff": 1024,
+  "layers": 2,
+  "pairs": true,
+  "max_level": 2,
+  "start_level": 2,
+  "advance": 0.8,
+  "examples": 2000000,
+  "evals": 20,
+  "name": "s_temp3",
+  "temp_div": 3
  }
 ]

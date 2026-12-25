@@ -72,13 +72,15 @@ def forward_flat(w, c, tok):
     d = x.shape[-1]
     seen = rec("mask", torch.ones(c["seqlen"], c["seqlen"], device=tok.device).tril()[:L].repeat_interleave(d, 1))
     x = torch.cat([x, x.new_zeros(B, c["seqlen"] - L, d)], 1).flatten(1)
-    own = tern(w["pos"][:L]).expand(B, -1, -1)
-    h = z = rec("tern", torch.cat([x[:, None, :] * seen, own], -1))
+    first = min(8, L - 1)  # only positions from the last problem token on predict answer digits
+    own = tern(w["pos"][first:L]).expand(B, -1, -1)
+    h = z = rec("tern", torch.cat([x[:, None, :] * seen[first:], own], -1))
     for i in range(c["layers"]):
         if i:
             z = rec("tern", torch.cat([h, tern(mm(u, w[f"{i}.down"]))], -1))
         u = rec("tern", tern(mm(z, w[f"{i}.up"])) * tern(mm(z, w[f"{i}.gate"])))
-    return mm(u, w["out"]) / (math.sqrt(c["dff"]) / c["temp_div"])
+    logits = mm(u, w["out"]) / (math.sqrt(c["dff"]) / c["temp_div"])
+    return torch.cat([logits.new_zeros(B, first, logits.shape[-1]), logits], 1)
 
 def forward(w, c, tok):
     """tok (B,L) token ids -> (B,L,nvocab) logits."""
