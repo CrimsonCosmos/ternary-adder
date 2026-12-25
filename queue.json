@@ -931,5 +931,42 @@
   "layers": 3,
   "init_from": "m_long_f3_h1024",
   "batch": 2048
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 40000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_cont2_batch2048",
+  "dff": 1024,
+  "layers": 3,
+  "init_from": "m_cont_batch2048",
+  "batch": 2048
+ },
+ {
+  "ops": [
+   "mul"
+  ],
+  "arch": "flat",
+  "d": 64,
+  "pairs": true,
+  "max_level": 4,
+  "advance": 0.8,
+  "examples": 40000000,
+  "evals": 100,
+  "posemb": true,
+  "name": "m_cont2_batch8192",
+  "dff": 1024,
+  "layers": 3,
+  "init_from": "m_cont_batch2048",
+  "batch": 2048,
+  "accum": 4
  }
 ]

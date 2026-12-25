@@ -148,3 +148,10 @@ width 512 0.93 / 0.93 (was 0.98). So posemb is used for the attention-free desig
 Neither solves 2-digit products. Train equals held-out, so this is not memorizing. The 2x2 stage sat near 0.26 from
 3M to 15M examples and climbed to 0.55 only while the flip rate decayed; it was still rising at the end.
 Continuation runs (same weights, `init_from`) test whether a lower rate or a larger batch keeps it rising.
+
+Continuations of the 3-layer run, 20M more examples each (2-digit held / 2x2 stage accuracy):
+| continuation | 2-digit held | stage |
+|---|---|---|
+| rate .0005, batch 256 | 0.24 | 0.50 (flat) |
+| rate .002, batch 2048 | 0.44 (train 0.50) | 0.77 (still rising) |
+Batch size, not flip rate, is the lever: the gradient behind each flip decision was too noisy. 1 seed.
