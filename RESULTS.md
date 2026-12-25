@@ -120,3 +120,10 @@ Multiplication still does not work. It does advance further than any attention m
 depth now helps. For addition the attention model remains much better (99.8% at 8.4M weights).
 In every multiplication run the newest stage sat near 0.4-0.6 and climbed steeply once the flip rate started to decay
 (last 40% of the run), which suggests the constant flip rate is a noise floor. Being tested next.
+
+## Screen on the attention-free design (2x1 and 2x2 stages, 2M examples, seed 0; 2-digit exact train / held)
+base (hidden 1024, rate .002) 0.107 / 0.072 | rate .0005 0.098 / 0.062 | rate .001 0.115 / 0.071 | rate .004 0.066 / 0.050
+batch 1024 0.109 / 0.048 | hidden 2048 0.170 / 0.123 | width 128 0.103 / 0.062 | temp_div 3 0.121 / 0.063
+Only the larger hidden layer clearly helps. Lower flip rate is not the large win expected.
+Next: the input was tern(token + position), a lossy step the one-digit probe did not have. Testing one learned row
+per (position, token) instead (`posemb`).
