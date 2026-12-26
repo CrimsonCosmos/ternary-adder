@@ -25,3 +25,7 @@
 - 2026-12-24 Multiplication uses a finer curriculum: stage = len a + len b - 1 (1x1, 2x1, 2x2 and 3x1, ...), advance at 0.8 training accuracy on the newest stage (training batches only). Earlier stages stay mixed in.
 - zero_later / pos_every (later layers start as identity, position re-added) stay optional: they made 2 layers safe but not better.
 - "Equal compute" = same weights and same examples (dense model: cost per example is proportional to weights).
+- 2026-12-26 User asked for an experiment with per-weight training memory (lifts hard rule 3, these `st_` runs only;
+  weights, activations and the finished model stay ternary). Same add-the-gradient / flip-at-threshold / reset rule
+  at four precisions: 1 extra trit, 4-bit, 8-bit, float32. No Adam. Each, and the baseline, gets 3 step sizes on a
+  cheap screen, then 3 seeds on the 2.1M-weight 4-digit addition model.

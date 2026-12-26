@@ -61,3 +61,17 @@ def test_warm_start_copies_only_weights(tmp_path, monkeypatch):
     train.run(dict(name="b", examples=64, init_from="a", lr=0.0, **base))
     a, b = (torch.load(tmp_path / f"runs/{n}/ck.pt", weights_only=False) for n in "ab")
     assert all(torch.equal(a["w"][n], b["w"][n]) for n in a["w"]) and b["step"] == 1
+
+def test_counter_experiment_state_is_bounded(tmp_path, monkeypatch):
+    monkeypatch.setattr(train, "ROOT", tmp_path)
+    base = dict(batch=64, d=16, dff=32, heads=2, dh=8, device="cpu", evals=1, gain=0.6)
+    for K in (1, 7, 127, -1):
+        train.run(dict(name=f"k{K}", examples=640, state=K, **base))
+        s = torch.load(tmp_path / f"runs/k{K}/ck.pt", weights_only=False)
+        assert all(v.dtype == torch.int8 and ternary(v) for v in s["w"].values())
+        if K > 0:
+            assert all(v.dtype == torch.int8 and int(v.abs().max()) <= K for v in s["acc"].values())
+            assert any(v.any() for v in s["acc"].values())
+        c = s["cfg"]
+        start = model.init(c, 0)
+        assert any(not torch.equal(s["w"][n], start[n]) for n in start)  # it does flip

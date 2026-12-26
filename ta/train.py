@@ -9,7 +9,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DEV = "mps" if torch.backends.mps.is_available() else "cpu"
 RUN = dict(name="tmp", seed=0, ops=["add"], max_level=1, start_level=1, batch=256, accum=1,
            examples=500_000, lr=0.002, gamma=2.0, cap=0.2, lr_floor=0.1, reverse=True, anneal=0.0, anneal_floor=0.05,
-           evals=20, advance=0.9, share_floor=0.25, pairs=False, frozen=False, init_from="", device=DEV)
+           evals=20, advance=0.9, share_floor=0.25, pairs=False, frozen=False, init_from="", device=DEV,
+           # EXPERIMENT ONLY (lifts "nothing stored per weight"): state 0 none; K>0 an integer counter in -K..K
+           # per weight (1 = one extra trit); -1 a float accumulator. gain = share of the flip threshold added
+           # per step by a gradient of one rms; it follows the same schedule as lr.
+           state=0, gain=0.06)
 
 def config(over):
     bad = set(over) - set(RUN) - set(model.DEFAULTS)
@@ -80,7 +84,26 @@ def evaluate(w, c, sets):
         res["_".join(map(str, key))] = dict(exact=float(ok.all(1).mean()), digit=ok.mean(0).round(4).tolist(), n=len(tok))
     return res
 
-def train_step(wi, c, batches, rate, step):
+def accumulate(v, g, acc, c, scale):
+    """Per-weight memory instead of a coin flip: add the gradient, move one step when the total crosses the
+    threshold, then forget. K>0 stores whole counts (stochastic rounding), -1 stores the float itself."""
+    u = scale * g / (g.pow(2).mean().sqrt() + 1e-20)
+    K = c["state"]
+    if K > 0:
+        T = K + 1
+        u = torch.floor(u * T + torch.rand_like(u)).clamp(-T, T)
+        total = acc.float() + u
+    else:
+        T, total = 1.0, acc + u
+    fire = total.abs() >= T
+    nv = (v - total.sign() * fire).clamp(-1, 1).to(torch.int8)
+    total = total.masked_fill(fire, 0)
+    return nv, total.to(acc.dtype)
+
+def new_state(wi, c):
+    return {n: torch.zeros_like(v, dtype=torch.int8 if c["state"] > 0 else torch.float32) for n, v in wi.items()} if c["state"] else {}
+
+def train_step(wi, c, batches, rate, step, acc=None):
     """wi: int8 weights (the only per-weight state). Returns (new weights, loss, flips, correct)."""
     w = {n: v.float().requires_grad_(True) for n, v in wi.items()}
     total, correct = 0.0, []
@@ -99,6 +122,11 @@ def train_step(wi, c, batches, rate, step):
                 g = v.grad
                 if g is None:
                     new[n] = wi[n]; continue
+                if c["state"]:
+                    nv, acc[n] = accumulate(v, g, acc[n], c, c["gain"] * rate / c["lr"])
+                    flips = flips + (nv != wi[n]).sum()
+                    new[n] = nv
+                    continue
                 z = g.abs() / (g.pow(2).mean().sqrt() + 1e-20)
                 p = (rate * z ** c["gamma"]).clamp(max=c["cap"])
                 move = (torch.rand_like(p) < p).float() * g.sign()
@@ -130,6 +158,7 @@ def run(over):
         wi = {n: v.to(c["device"]) for n, v in s["w"].items()}
         step, level, wall, hist = s["step"], s["level"], s["wall"], s["hist"]
         sampler.acc = s["group_acc"]; err = s["err"]
+        acc = {n: v.to(c["device"]) for n, v in s.get("acc", {}).items()}
     else:
         wi = model.init(c, c["seed"], c["device"])
         step, level, wall, hist, err = 0, c["start_level"], 0.0, [], 1.0
@@ -137,6 +166,8 @@ def run(over):
             s = torch.load(ROOT / "runs" / c["init_from"] / "ck.pt", weights_only=False)
             wi = {n: v.to(c["device"]) for n, v in s["w"].items()}
             level, sampler.acc = s["level"], s["group_acc"]
+    if not ck.exists():
+        acc = new_state(wi, c)
     params = sum(v.numel() for v in wi.values())
     losses, flips, t0 = [], [], time.time()
     while step < steps:
@@ -150,7 +181,7 @@ def run(over):
             g, (o, a, b, ans) = sampler.draw(c["batch"], level, rng)
             batches.append(torch.from_numpy(data.tokens(o, a, b, ans, c["reverse"])).to(c["device"]))
             gs.append(g)
-        wi, loss, fl, ok = train_step(wi, c, batches, rate, step)
+        wi, loss, fl, ok = train_step(wi, c, batches, rate, step, acc)
         sampler.update(np.concatenate(gs), ok)
         err += 0.05 * (1 - float(ok.mean()) - err)
         losses.append(loss); flips.append(fl / params)
@@ -171,7 +202,8 @@ def run(over):
             if (stage_acc if c["pairs"] else rec["train"]) >= c["advance"] and level < last_stage:
                 level += 1
             torch.save(dict(w={n: v.cpu() for n, v in wi.items()}, step=step, level=level, wall=rec["wall"],
-                            hist=hist, group_acc=sampler.acc, err=err, cfg=c), ck)
+                            hist=hist, group_acc=sampler.acc, err=err, cfg=c,
+                            **({"acc": {n: v.cpu() for n, v in acc.items()}} if acc else {})), ck)
             battery_wait()
     last = hist[-1]
     summary = dict(name=c["name"], cfg=c, params=params, bytes_2bit=params // 4, level=level,

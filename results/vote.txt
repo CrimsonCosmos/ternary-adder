@@ -1,0 +1,21 @@
+comb_d2048_dh128	wrong 169 of 200000
+comb_d2048_dh128+s	wrong 165 of 200000
+comb_d1024_accum4	wrong 297 of 200000
+comb_d1024_accum4+s	wrong 298 of 200000
+comb_d1024_dh128	wrong 506 of 200000
+comb_d1024_dh128+s	wrong 438 of 200000
+d512_accum4	wrong 2010 of 200000
+d512_accum4+s	wrong 2009 of 200000
+d512_accum4_s1	wrong 3022 of 200000
+d512_accum4_s1+s	wrong 2946 of 200000
+vote swap pair of best: wrong 169
+vote best 3 models: wrong 8
+vote best 5 models: wrong 3
+vote best 2 models, both orders: wrong 10
+vote best 3 models, both orders: wrong 5
+vote best 4 models, both orders: wrong 3
+vote best 5 models, both orders: wrong 2
+best model: wrong digits per answer position (lowest first) [2, 2, 17, 74, 74, 0, 0, 0]
+best model: wrong problems with 1 / 2 / 3+ wrong digits [169, 0] 0
+error rate per million by number of carries 0-4 [163, 521, 1170, 1186, 266]
+error rate per million by longer operand length 1-4 [None, 0, 505, 849]
