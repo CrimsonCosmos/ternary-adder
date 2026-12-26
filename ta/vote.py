@@ -3,7 +3,7 @@ python -m ta.vote N name...   (strongest model first: it wins ties)
 
 Each voter casts one digit per answer position; the counts are temporary. A "+s" voter is the same model on b+a.
 Predictions are teacher-forced, and "all 8 voted digits right" is then the same as greedy voted decoding."""
-import os, sys, numpy as np, torch
+import os, sys, time, numpy as np, torch
 from . import data, model, train
 
 def sample(n, seed=1):
@@ -30,6 +30,9 @@ if __name__ == "__main__":
     n, names = int(sys.argv[1]), sys.argv[2:]
     a, b = sample(n, int(os.environ.get("SEED", 1)))
     truth = data.tokens(0, a, b, a + b, True)[:, 9:]
+    for name in names:  # a voter may still be training in another process
+        while name.startswith("voter_") and not (train.ROOT / "results" / f"{name}.json").exists():
+            time.sleep(60)
     preds = {}
     for name in names:
         for tag, x, y in ((name, a, b), (name + "+s", b, a)):

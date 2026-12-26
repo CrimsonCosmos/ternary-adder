@@ -6,7 +6,7 @@ import torch
 from . import data, train
 
 ROOT = train.ROOT
-Q = ROOT / "queue.json"  # list of configs; may be edited while running
+Q = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "queue.json")  # list of configs; may be edited while running
 
 def state(cur):
     done = sorted(p.stem for p in (ROOT / "results").glob("*.json"))
