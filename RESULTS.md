@@ -164,3 +164,15 @@ Batch size, not flip rate, is the lever: the gradient behind each flip decision 
 The 2x2 stage is now passed, after 100M examples over four chained runs. No training on 3x2 yet, and 3-digit
 products are still about 1% exact. Accumulating 4 batches was not better at equal examples (4x fewer updates).
 Next: the full curriculum from scratch at batch 2048, 3 seeds, to see whether the chain of warm starts mattered.
+
+## Voting (digit-wise majority of fully ternary models; "both orders" adds each model run on b+a)
+Five models: d2048, d1024 accum4, d1024, d512 accum4 seeds 0 and 1. Held-out addition, no new training.
+| | wrong of 200,000 (seed 1, subset chosen here) | wrong of 1,000,000 (seed 2, fresh) |
+|---|---|---|
+| best single model | 169 | 808 |
+| best 3 | 8 | 29 |
+| best 5 | 3 | 10 |
+| best 5, both orders | 2 | 4 (99.9996%) |
+Weights stored: 50.5M (12.6 MB at 2 bits), 1.7x the best single model; compute per problem 3.4x (from weight counts).
+Target 99.9999% = at most 1 per million: not yet met. Next: more large voters.
+

@@ -1,0 +1,149 @@
+[
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_none_lr0.001",
+  "lr": 0.001
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_none_lr0.002",
+  "lr": 0.002
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_none_lr0.004",
+  "lr": 0.004
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k1_g0.02",
+  "state": 1,
+  "gain": 0.02
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k1_g0.06",
+  "state": 1,
+  "gain": 0.06
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k1_g0.2",
+  "state": 1,
+  "gain": 0.2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k7_g0.02",
+  "state": 7,
+  "gain": 0.02
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k7_g0.06",
+  "state": 7,
+  "gain": 0.06
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k7_g0.2",
+  "state": 7,
+  "gain": 0.2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k127_g0.02",
+  "state": 127,
+  "gain": 0.02
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k127_g0.06",
+  "state": 127,
+  "gain": 0.06
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k127_g0.2",
+  "state": 127,
+  "gain": 0.2
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k-1_g0.02",
+  "state": -1,
+  "gain": 0.02
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k-1_g0.06",
+  "state": -1,
+  "gain": 0.06
+ },
+ {
+  "ops": [
+   "add"
+  ],
+  "max_level": 2,
+  "examples": 1500000,
+  "name": "st_screen_k-1_g0.2",
+  "state": -1,
+  "gain": 0.2
+ }
+]
