@@ -29,3 +29,4 @@
   weights, activations and the finished model stay ternary). Same add-the-gradient / flip-at-threshold / reset rule
   at four precisions: 1 extra trit, 4-bit, 8-bit, float32. No Adam. Each, and the baseline, gets 3 step sizes on a
   cheap screen, then 3 seeds on the 2.1M-weight 4-digit addition model.
+- 2026-12-26 Tried two training processes at once: each slowed (d1024 to 0.38x, d2048 to 0.64x of solo; sum 1.02x) and the Mac swapped. One process at a time.
