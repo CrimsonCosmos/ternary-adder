@@ -1,0 +1,35 @@
+comb_d2048_dh128	wrong 863 of 1000000
+comb_d2048_dh128+s	wrong 846 of 1000000
+voter_d2048_s1	wrong 2084 of 1000000
+voter_d2048_s1+s	wrong 2136 of 1000000
+comb_d1024_accum4	wrong 1500 of 1000000
+comb_d1024_accum4+s	wrong 1487 of 1000000
+voter_d1024_a4_s1	wrong 1815 of 1000000
+voter_d1024_a4_s1+s	wrong 1884 of 1000000
+voter_d1024_a4_s2	wrong 1045 of 1000000
+voter_d1024_a4_s2+s	wrong 1124 of 1000000
+voter_d1024_a4_s3	wrong 6113 of 1000000
+voter_d1024_a4_s3+s	wrong 6138 of 1000000
+voter_d1024_a4_s4	wrong 1082 of 1000000
+voter_d1024_a4_s4+s	wrong 1090 of 1000000
+comb_d1024_dh128	wrong 2392 of 1000000
+comb_d1024_dh128+s	wrong 2367 of 1000000
+d512_accum4	wrong 9913 of 1000000
+d512_accum4+s	wrong 10022 of 1000000
+vote swap pair of best: wrong 863
+vote best 3 models: wrong 8
+vote best 5 models: wrong 0
+vote best 7 models: wrong 0
+vote best 9 models: wrong 0
+vote best 2 models, both orders: wrong 30
+vote best 3 models, both orders: wrong 3
+vote best 4 models, both orders: wrong 0
+vote best 5 models, both orders: wrong 0
+vote best 6 models, both orders: wrong 0
+vote best 7 models, both orders: wrong 0
+vote best 8 models, both orders: wrong 0
+vote best 9 models, both orders: wrong 0
+best model: wrong digits per answer position (lowest first) [7, 12, 77, 376, 391, 0, 0, 0]
+best model: wrong problems with 1 / 2 / 3+ wrong digits [863, 0] 0
+error rate per million by number of carries 0-4 [120, 764, 1212, 950, 266]
+error rate per million by longer operand length 1-4 [None, 0, 720, 865]

@@ -176,3 +176,9 @@ Five models: d2048, d1024 accum4, d1024, d512 accum4 seeds 0 and 1. Held-out add
 Weights stored: 50.5M (12.6 MB at 2 bits), 1.7x the best single model; compute per problem 3.4x (from weight counts).
 Target 99.9999% = at most 1 per million: not yet met. Next: more large voters.
 
+
+After training 5 more voters (seed 3 sample, another 1,000,000 fresh problems; `results/vote_more.txt`):
+single models 863 (d2048) to 6113 wrong; 3 voters 8 wrong; 5 voters 0 wrong; 4+ voters in both orders 0 wrong.
+Voter quality varies a lot by seed (width 1024: 1045 to 6113). The new d2048 seed (2084) was worse than some d1024.
+Next: all held-out problems (`ta/vote_all.py`), target at most 10 wrong of 10M. Voter order was picked from the seed 3
+sample, which is part of that set.
