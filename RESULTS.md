@@ -182,3 +182,19 @@ single models 863 (d2048) to 6113 wrong; 3 voters 8 wrong; 5 voters 0 wrong; 4+ 
 Voter quality varies a lot by seed (width 1024: 1045 to 6113). The new d2048 seed (2084) was worse than some d1024.
 Next: all held-out problems (`ta/vote_all.py`), target at most 10 wrong of 10M. Voter order was picked from the seed 3
 sample, which is part of that set.
+
+## Result: 99.9999% on addition reached (every held-out problem, 9,996,458; `results/vote_all.txt`)
+Voters A-D are width 1024, accumulate 4 (8.4M weights each); E is width 2048 (29.4M). "Both orders" also runs b+a.
+| set | wrong | exact | weights (2 bits) | compute vs E alone |
+|---|---|---|---|---|
+| E alone (best single) | 8405 | 99.916% | 7.4 MB | 1x |
+| A-C | 171 | 99.9983% | 6.3 MB | 0.9x |
+| A-C, both orders | 69 | 99.9993% | 6.3 MB | 1.7x |
+| A-E | 4 | 99.99996% | 15.8 MB | 2.1x |
+| A-D, both orders | 0 | 100% | 8.4 MB | 2.3x |
+| A-E, both orders | 1 | 99.99999% | 15.8 MB | 4.3x |
+The target (at most 10 wrong) is met by A-E, A-D both orders and A-E both orders. A = voter_d1024_a4_s2, B = s4,
+C = comb_d1024_accum4, D = voter_d1024_a4_s1, E = comb_d2048_dh128. All weights and activations ternary.
+Caveats: voters and their order were picked using a 1,000,000 sample that is part of this set; only held-out
+problems were scored, not the 90M training ones; compute is from weight counts, not timed.
+

@@ -1,0 +1,240 @@
+--- 500000 of 9996458
+single voter_d1024_a4_s2: wrong 77
+single voter_d1024_a4_s4: wrong 209
+single comb_d1024_accum4: wrong 295
+single voter_d1024_a4_s1: wrong 365
+single comb_d2048_dh128: wrong 206
+vote first 3: wrong 6
+vote first 5: wrong 1
+vote first 2, both orders: wrong 2
+vote first 3, both orders: wrong 0
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 1000000 of 9996458
+single voter_d1024_a4_s2: wrong 326
+single voter_d1024_a4_s4: wrong 478
+single comb_d1024_accum4: wrong 1209
+single voter_d1024_a4_s1: wrong 1023
+single comb_d2048_dh128: wrong 631
+vote first 3: wrong 14
+vote first 5: wrong 1
+vote first 2, both orders: wrong 19
+vote first 3, both orders: wrong 1
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 1500000 of 9996458
+single voter_d1024_a4_s2: wrong 388
+single voter_d1024_a4_s4: wrong 665
+single comb_d1024_accum4: wrong 1553
+single voter_d1024_a4_s1: wrong 1383
+single comb_d2048_dh128: wrong 794
+vote first 3: wrong 14
+vote first 5: wrong 1
+vote first 2, both orders: wrong 21
+vote first 3, both orders: wrong 1
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 2000000 of 9996458
+single voter_d1024_a4_s2: wrong 516
+single voter_d1024_a4_s4: wrong 924
+single comb_d1024_accum4: wrong 2082
+single voter_d1024_a4_s1: wrong 1903
+single comb_d2048_dh128: wrong 1058
+vote first 3: wrong 22
+vote first 5: wrong 1
+vote first 2, both orders: wrong 36
+vote first 3, both orders: wrong 2
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 2500000 of 9996458
+single voter_d1024_a4_s2: wrong 586
+single voter_d1024_a4_s4: wrong 1135
+single comb_d1024_accum4: wrong 2307
+single voter_d1024_a4_s1: wrong 2347
+single comb_d2048_dh128: wrong 1128
+vote first 3: wrong 22
+vote first 5: wrong 1
+vote first 2, both orders: wrong 36
+vote first 3, both orders: wrong 2
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 3000000 of 9996458
+single voter_d1024_a4_s2: wrong 1025
+single voter_d1024_a4_s4: wrong 1526
+single comb_d1024_accum4: wrong 2836
+single voter_d1024_a4_s1: wrong 3374
+single comb_d2048_dh128: wrong 1408
+vote first 3: wrong 22
+vote first 5: wrong 1
+vote first 2, both orders: wrong 39
+vote first 3, both orders: wrong 2
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 3500000 of 9996458
+single voter_d1024_a4_s2: wrong 1698
+single voter_d1024_a4_s4: wrong 1870
+single comb_d1024_accum4: wrong 3625
+single voter_d1024_a4_s1: wrong 4407
+single comb_d2048_dh128: wrong 1892
+vote first 3: wrong 26
+vote first 5: wrong 1
+vote first 2, both orders: wrong 109
+vote first 3, both orders: wrong 2
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 4000000 of 9996458
+single voter_d1024_a4_s2: wrong 2342
+single voter_d1024_a4_s4: wrong 2730
+single comb_d1024_accum4: wrong 4412
+single voter_d1024_a4_s1: wrong 5317
+single comb_d2048_dh128: wrong 2436
+vote first 3: wrong 26
+vote first 5: wrong 1
+vote first 2, both orders: wrong 204
+vote first 3, both orders: wrong 2
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 4500000 of 9996458
+single voter_d1024_a4_s2: wrong 2556
+single voter_d1024_a4_s4: wrong 2980
+single comb_d1024_accum4: wrong 5373
+single voter_d1024_a4_s1: wrong 6442
+single comb_d2048_dh128: wrong 2710
+vote first 3: wrong 28
+vote first 5: wrong 2
+vote first 2, both orders: wrong 214
+vote first 3, both orders: wrong 2
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 5000000 of 9996458
+single voter_d1024_a4_s2: wrong 3592
+single voter_d1024_a4_s4: wrong 3391
+single comb_d1024_accum4: wrong 5930
+single voter_d1024_a4_s1: wrong 7748
+single comb_d2048_dh128: wrong 3259
+vote first 3: wrong 45
+vote first 5: wrong 3
+vote first 2, both orders: wrong 253
+vote first 3, both orders: wrong 7
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 5500000 of 9996458
+single voter_d1024_a4_s2: wrong 4999
+single voter_d1024_a4_s4: wrong 4092
+single comb_d1024_accum4: wrong 6645
+single voter_d1024_a4_s1: wrong 9081
+single comb_d2048_dh128: wrong 3718
+vote first 3: wrong 54
+vote first 5: wrong 3
+vote first 2, both orders: wrong 506
+vote first 3, both orders: wrong 13
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 6000000 of 9996458
+single voter_d1024_a4_s2: wrong 6194
+single voter_d1024_a4_s4: wrong 5235
+single comb_d1024_accum4: wrong 7297
+single voter_d1024_a4_s1: wrong 10338
+single comb_d2048_dh128: wrong 4048
+vote first 3: wrong 55
+vote first 5: wrong 3
+vote first 2, both orders: wrong 773
+vote first 3, both orders: wrong 19
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 6500000 of 9996458
+single voter_d1024_a4_s2: wrong 6460
+single voter_d1024_a4_s4: wrong 6117
+single comb_d1024_accum4: wrong 8281
+single voter_d1024_a4_s1: wrong 11218
+single comb_d2048_dh128: wrong 5111
+vote first 3: wrong 57
+vote first 5: wrong 3
+vote first 2, both orders: wrong 804
+vote first 3, both orders: wrong 19
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 7000000 of 9996458
+single voter_d1024_a4_s2: wrong 6698
+single voter_d1024_a4_s4: wrong 6569
+single comb_d1024_accum4: wrong 9606
+single voter_d1024_a4_s1: wrong 12496
+single comb_d2048_dh128: wrong 5694
+vote first 3: wrong 57
+vote first 5: wrong 3
+vote first 2, both orders: wrong 810
+vote first 3, both orders: wrong 19
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 0
+--- 7500000 of 9996458
+single voter_d1024_a4_s2: wrong 7846
+single voter_d1024_a4_s4: wrong 6959
+single comb_d1024_accum4: wrong 10578
+single voter_d1024_a4_s1: wrong 13908
+single comb_d2048_dh128: wrong 6268
+vote first 3: wrong 87
+vote first 5: wrong 4
+vote first 2, both orders: wrong 889
+vote first 3, both orders: wrong 22
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 1
+--- 8000000 of 9996458
+single voter_d1024_a4_s2: wrong 8988
+single voter_d1024_a4_s4: wrong 8277
+single comb_d1024_accum4: wrong 11171
+single voter_d1024_a4_s1: wrong 15190
+single comb_d2048_dh128: wrong 6570
+vote first 3: wrong 106
+vote first 5: wrong 4
+vote first 2, both orders: wrong 1133
+vote first 3, both orders: wrong 51
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 1
+--- 8500000 of 9996458
+single voter_d1024_a4_s2: wrong 9608
+single voter_d1024_a4_s4: wrong 9025
+single comb_d1024_accum4: wrong 12151
+single voter_d1024_a4_s1: wrong 16035
+single comb_d2048_dh128: wrong 6964
+vote first 3: wrong 106
+vote first 5: wrong 4
+vote first 2, both orders: wrong 1262
+vote first 3, both orders: wrong 51
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 1
+--- 9000000 of 9996458
+single voter_d1024_a4_s2: wrong 9872
+single voter_d1024_a4_s4: wrong 9806
+single comb_d1024_accum4: wrong 13406
+single voter_d1024_a4_s1: wrong 16891
+single comb_d2048_dh128: wrong 7723
+vote first 3: wrong 111
+vote first 5: wrong 4
+vote first 2, both orders: wrong 1272
+vote first 3, both orders: wrong 52
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 1
+--- 9500000 of 9996458
+single voter_d1024_a4_s2: wrong 10175
+single voter_d1024_a4_s4: wrong 10706
+single comb_d1024_accum4: wrong 14266
+single voter_d1024_a4_s1: wrong 17864
+single comb_d2048_dh128: wrong 8190
+vote first 3: wrong 140
+vote first 5: wrong 4
+vote first 2, both orders: wrong 1316
+vote first 3, both orders: wrong 61
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 1
+--- 9996458 of 9996458
+single voter_d1024_a4_s2: wrong 10655
+single voter_d1024_a4_s4: wrong 11070
+single comb_d1024_accum4: wrong 15226
+single voter_d1024_a4_s1: wrong 18435
+single comb_d2048_dh128: wrong 8405
+vote first 3: wrong 171
+vote first 5: wrong 4
+vote first 2, both orders: wrong 1348
+vote first 3, both orders: wrong 69
+vote first 4, both orders: wrong 0
+vote first 5, both orders: wrong 1
