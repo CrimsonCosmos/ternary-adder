@@ -1,0 +1,6 @@
+voter_d1024_a4_s2 fast forward identical: True
+voter_d1024_a4_s4 fast forward identical: True
+comb_d1024_accum4 fast forward identical: True
+voter_d1024_a4_s1 fast forward identical: True
+early exit identical to full vote; needed all 8: 587 of 100000
+1503 pairs/s -> full run about 9.2 h

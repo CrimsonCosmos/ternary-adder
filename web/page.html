@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ternary adding machine</title>
+<meta name="claude:search" content="An addition calculator for whole numbers from 0 to 9999, answered by four small neural networks whose weights are only -1, 0 or +1. Type two numbers and watch the models vote on each digit, lowest digit first, then compare with ordinary arithmetic.">
+<style>
+/* one column: the sum laid out as on paper, ballots under each digit, then the facts */
+:root{--bg:#eef1ee;--panel:#fbfcfa;--ink:#17201c;--muted:#56645d;--line:#c9d2cc;--accent:#0b6b57;--bad:#a8321f;
+  --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;--body:"IBM Plex Sans",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--panel:#19201d;--ink:#e4ebe7;--muted:#9bada4;--line:#303b36;--accent:#5fcbb0;--bad:#f08a78;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111614;--panel:#19201d;--ink:#e4ebe7;--muted:#9bada4;--line:#303b36;--accent:#5fcbb0;--bad:#f08a78;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);padding:32px 16px}
+main{max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font:600 1.6rem/1.2 var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+.sub{color:var(--muted)}
+form{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.inputs{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);flex:1;min-width:7rem}
+input{font:500 1.7rem var(--display);width:100%;padding:8px 10px;text-align:right;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.plus{font:500 1.7rem var(--display);padding-bottom:8px}
+button{font:600 1rem var(--body);padding:11px 16px;border:0;border-radius:4px;background:var(--accent);color:var(--panel);cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.answer{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font-variant-numeric:tabular-nums}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px;border-bottom:2px solid var(--line);padding-bottom:4px;min-width:0}
+.digit{font:600 2rem var(--display);height:2.6rem}
+.digit.lead{color:var(--line)}
+.votes{font:.72rem var(--display);color:var(--muted);height:1.2em}
+.votes.split{color:var(--bad);font-weight:600}
+#status{min-height:1.6em}
+#status.ok{color:var(--accent)}#status.no{color:var(--bad)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;border-top:1px solid var(--line);padding-top:16px}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ternary adding machine</h1>
+    <p class="sub">Four small neural networks whose weights are only &minus;1, 0 or +1 work out your sum, running here in your browser.</p>
+  </header>
+  <form id="form">
+    <div class="inputs">
+      <label for="a">First number (0 to 9999)<input id="a" inputmode="numeric" maxlength="4" value="4827" autocomplete="off"></label>
+      <span class="plus" aria-hidden="true">+</span>
+      <label for="b">Second number (0 to 9999)<input id="b" inputmode="numeric" maxlength="4" value="5396" autocomplete="off"></label>
+    </div>
+    <button id="go" disabled>Loading the models…</button>
+    <div class="answer" id="answer" aria-hidden="true"></div>
+    <p id="status" role="status"></p>
+  </form>
+  <p class="sub">Digits are written lowest first, right to left. Under each one is how many ballots agreed out of those asked. Each model reads the sum in both orders, which gives eight ballots, and counting stops at five matching ones.</p>
+  <dl>
+    <dt>Tested</dt><dd>{{TESTED}}</dd>
+    <dt>Models</dt><dd>4 transformers, one attention layer, width 1024</dd>
+    <dt>Weights</dt><dd>{{WEIGHTS}} in total, {{MB}} MB at 2 bits each</dd>
+    <dt>Can do</dt><dd>Addition of two whole numbers from 0 to 9999 only</dd>
+  </dl>
+</main>
+<script type="application/json" id="meta">{{META}}</script>
+<script type="application/octet-stream" id="weights">{{WEIGHTS_B64}}</script>
+<script>
+{{ENGINE}}
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cells = [], answer = $("answer"), status = $("status"), go = $("go");
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement("div");
+    c.className = "cell";
+    c.innerHTML = '<span class="digit"></span><span class="votes"></span>';
+    answer.appendChild(c); cells.push(c);
+  }
+  const pause = () => new Promise(r => setTimeout(r, 30));
+  let models = null, busy = false;
+
+  async function run() {
+    if (!models || busy) return;
+    const A = $("a").value.trim(), B = $("b").value.trim();
+    status.className = "";
+    if (!/^\d{1,4}$/.test(A) || !/^\d{1,4}$/.test(B)) {
+      status.className = "no"; status.textContent = "Enter a whole number from 0 to 9999 in both boxes."; return;
+    }
+    busy = true; go.disabled = true; go.textContent = "Adding…";
+    cells.forEach(c => { c.children[0].textContent = ""; c.children[1].textContent = ""; c.children[0].className = "digit"; });
+    status.textContent = "The models are voting.";
+    await pause();
+    const res = await Engine.add4(models, +A, +B, async (pos, digit, ag) => {
+      const c = cells[7 - pos];
+      c.children[0].textContent = digit;
+      c.children[1].textContent = ag.votes + "/" + ag.asked;
+      c.children[1].className = "votes" + (ag.votes < ag.asked ? " split" : "");
+      await pause();
+    });
+    for (let i = 0; i < 7 && res.digits[7 - i] === 0; i++) cells[i].children[0].className = "digit lead";
+    const truth = +A + +B;
+    status.className = res.value === truth ? "ok" : "no";
+    status.textContent = res.value === truth
+      ? `${+A} + ${+B} = ${res.value}. Ordinary arithmetic agrees.`
+      : `The models answered ${res.value}, but ${+A} + ${+B} = ${truth}.`;
+    busy = false; go.disabled = false; go.textContent = "Add";
+  }
+
+  $("form").addEventListener("submit", e => { e.preventDefault(); run(); });
+  setTimeout(() => {
+    try {
+      const meta = JSON.parse($("meta").textContent);
+      const all = Engine.unpack($("weights").textContent.trim(), meta.models.flatMap((m, i) => m.shapes.map(([n, r, c]) => [i + ":" + n, r, c])));
+      models = meta.models.map((m, i) => ({ cfg: m.cfg, w: Object.fromEntries(m.shapes.map(([n]) => [n, all[i + ":" + n]])) }));
+      go.disabled = false; go.textContent = "Add"; run();
+    } catch (err) {
+      status.className = "no"; status.textContent = "The models could not load in this browser: " + err.message;
+    }
+  }, 50);
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i);h?.snapshot(()=>({a:$("a").value,b:$("b").value}));h?.ready(d=>{for(const k of["a","b"])if(typeof d[k]==="string")$(k).value=d[k]})</script>
+</body>
+</html>
