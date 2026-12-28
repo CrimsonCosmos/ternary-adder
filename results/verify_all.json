@@ -1,0 +1,1 @@
+{"names": ["voter_d1024_a4_s2", "voter_d1024_a4_s4", "comb_d1024_accum4", "voter_d1024_a4_s1"], "next_a": 10000, "seconds": 34577.12919592857, "all_eight": 281322, "train": {"problems": 90003542, "wrong": 46}, "held": {"problems": 9996458, "wrong": 0}}

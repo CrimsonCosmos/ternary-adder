@@ -198,3 +198,17 @@ C = comb_d1024_accum4, D = voter_d1024_a4_s1, E = comb_d2048_dh128. All weights 
 Caveats: voters and their order were picked using a 1,000,000 sample that is part of this set; only held-out
 problems were scored, not the 90M training ones; compute is from weight counts, not timed.
 
+
+## Full check of every addition problem (`python -m ta.verify`, `results/verify_all.json`)
+Voting set A-D, both orders, all 100,000,000 ordered pairs, 9.6 h on the M4.
+
+| Problems | Scored | Wrong |
+|---|---|---|
+| Held out (never trained on) | 9,996,458 | 0 |
+| Training side | 90,003,542 | 46 |
+| All | 100,000,000 | 46 (99.999954% right) |
+
+The 99.9999% target (at most 100 wrong) holds over the whole problem space. Not perfect: 46 sums are wrong.
+281,322 of the 50,005,000 unordered pairs needed all eight ballots.
+Errors are all on the training side; the four models and their order were picked using a held-out sample,
+which would favour held-out scores.
