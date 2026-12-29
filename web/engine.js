@@ -107,6 +107,6 @@ const Engine = (() => {
     return { digits: out, value: Number([...out].reverse().join("")), agreement, passes };
   }
 
-  return { unpack, reader, argmax, prompt, add4 };
+  return { unpack, tern, mm, reader, argmax, prompt, add4 };
 })();
 if (typeof module !== "undefined") module.exports = Engine;

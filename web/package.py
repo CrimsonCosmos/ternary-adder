@@ -22,6 +22,7 @@ def build(site=None):
     page = (ROOT / "web" / "page.html").read_text()
     for key, val in (("TESTED", tested), ("WEIGHTS", f"{count:,}"), ("MB", f"{len(packed) / 1e6:.1f}"),
                      ("META", json.dumps(meta)), ("ENGINE", (ROOT / "web" / "engine.js").read_text()),
+                     ("EXPLAIN", (ROOT / "web" / "explain.js").read_text()), ("DIAGRAM", (ROOT / "web" / "diagram.js").read_text()),
                      ("WEIGHTS_SRC", f' data-src="{site[1]}/weights.bin"' if site else ""),
                      ("WEIGHTS_B64", "" if site else base64.b64encode(packed).decode())):
         assert page.count("{{%s}}" % key) == 1, key
