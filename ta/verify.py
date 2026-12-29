@@ -6,7 +6,7 @@ a+b and b+a are voted from the same 8 passes (4 models x 2 operand orders), so o
 Early exit: once 5 of the 8 voters give the same digit everywhere, the other 3 cannot change the vote (with or
 without the tie-break), so they are not run. The answer is identical to running all 8."""
 import json, sys, time, numpy as np, torch
-from . import data, model, train
+from . import data, model, train, weights
 from .vote import vote
 
 NAMES = ["voter_d1024_a4_s2", "voter_d1024_a4_s4", "comb_d1024_accum4", "voter_d1024_a4_s1"]  # first wins ties
@@ -16,11 +16,11 @@ HALF = {}  # float16 copies of each model's ternary weights, for speed
 OUT = train.ROOT / "results" / "verify_all.json"
 
 def load(name):
-    s = torch.load(train.ROOT / "runs" / name / "ck.pt", weights_only=False)
-    c = {**model.DEFAULTS, **s["cfg"]}
+    """A voter from the committed weights/ folder."""
+    w, c = weights.load(name)
     assert (c["arch"], c["layers"], c["gate"], c["parallel"], c["deep_out"], c["pos_qk"], c["posemb"], c["reverse"],
             c["att_pos_only"], c["pos_every"]) == ("attn", 1, True, False, False, 0, False, True, False, False), name
-    return {m: v.to(c["device"]).float() for m, v in s["w"].items()}, c
+    return w, c
 
 def fast(w, c, tok):
     """model.forward(...)[:, 8:].argmax(-1) for this one-layer design, computing answer positions only."""

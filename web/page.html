@@ -32,6 +32,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline
 .votes{font:.72rem var(--display);color:var(--muted);height:1.2em}
 .votes.split{color:var(--bad);font-weight:600}
 #status{min-height:1.6em}
+a{color:var(--accent)}
 #status.ok{color:var(--accent)}#status.no{color:var(--bad)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;border-top:1px solid var(--line);padding-top:16px}
 dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
@@ -59,10 +60,11 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
     <dt>Models</dt><dd>4 transformers, one attention layer, width 1024</dd>
     <dt>Weights</dt><dd>{{WEIGHTS}} in total, {{MB}} MB at 2 bits each</dd>
     <dt>Can do</dt><dd>Addition of two whole numbers from 0 to 9999 only</dd>
+    <dt>Source</dt><dd><a href="https://github.com/CrimsonCosmos/ternary-adder" target="_blank" rel="noopener">Code, weights and postmortem</a></dd>
   </dl>
 </main>
 <script type="application/json" id="meta">{{META}}</script>
-<script type="application/octet-stream" id="weights">{{WEIGHTS_B64}}</script>
+<script type="application/octet-stream" id="weights"{{WEIGHTS_SRC}}>{{WEIGHTS_B64}}</script>
 <script>
 {{ENGINE}}
 </script>
@@ -107,10 +109,18 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
   }
 
   $("form").addEventListener("submit", e => { e.preventDefault(); run(); });
-  setTimeout(() => {
+  // the weights are inside the page (offline copy) or a separate file (website)
+  async function weights() {
+    const el = $("weights");
+    if (!el.dataset.src) return el.textContent.trim();
+    const r = await fetch(el.dataset.src);
+    if (!r.ok) throw new Error("download failed (" + r.status + ")");
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  setTimeout(async () => {
     try {
       const meta = JSON.parse($("meta").textContent);
-      const all = Engine.unpack($("weights").textContent.trim(), meta.models.flatMap((m, i) => m.shapes.map(([n, r, c]) => [i + ":" + n, r, c])));
+      const all = Engine.unpack(await weights(), meta.models.flatMap((m, i) => m.shapes.map(([n, r, c]) => [i + ":" + n, r, c])));
       models = meta.models.map((m, i) => ({ cfg: m.cfg, w: Object.fromEntries(m.shapes.map(([n]) => [n, all[i + ":" + n]])) }));
       go.disabled = false; go.textContent = "Add"; run();
     } catch (err) {

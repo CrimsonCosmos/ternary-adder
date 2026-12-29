@@ -4,12 +4,12 @@
 const Engine = (() => {
   const f = Math.fround;
 
-  function unpack(b64, shapes) {           // 2 bits per weight: 0 -> -1, 1 -> 0, 2 -> +1
-    const bin = atob(b64), w = {};
+  function unpack(data, shapes) {         // bytes, or the same in base64
+    const bytes = typeof data === "string" ? Uint8Array.from(atob(data), c => c.charCodeAt(0)) : data, w = {};           // 2 bits per weight: 0 -> -1, 1 -> 0, 2 -> +1
     let pos = 0;                           // in weights, across all tensors
     for (const [name, rows, cols] of shapes) {
       const a = new Int8Array(rows * cols);
-      for (let i = 0; i < a.length; i++, pos++) a[i] = ((bin.charCodeAt(pos >> 2) >> ((pos & 3) * 2)) & 3) - 1;
+      for (let i = 0; i < a.length; i++, pos++) a[i] = ((bytes[pos >> 2] >> ((pos & 3) * 2)) & 3) - 1;
       w[name] = { a, rows, cols };
     }
     return w;
